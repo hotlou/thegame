@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { auth } from "@/auth";
 import { Card, PageShell, Select, SubmitButton, TextInput } from "@/components/ui";
+import { EntryScoreCard } from "@/components/entry-score-card";
 import { SiteNav } from "@/components/site-nav";
 import { TeamPicker } from "@/components/team-picker";
 import { AdRail } from "@/components/ad-slot";
@@ -64,7 +65,20 @@ export default async function EntryPage({
   const locked = entryIsLocked(event);
   const entry = await getPrisma().entry.findUnique({
     where: { eventId_userId: { eventId: event.id, userId: session.user.id } },
-    include: { picks: true, bonusAnswers: true },
+    include: {
+      score: true,
+      picks: {
+        include: {
+          team: {
+            include: {
+              division: true,
+              scores: { where: { eventId: event.id } },
+            },
+          },
+        },
+      },
+      bonusAnswers: { include: { question: true, option: true } },
+    },
   });
   const pickBySlot = new Map(entry?.picks.map((pick) => [pick.slot, pick.teamId]) ?? []);
   const answerByQuestion = new Map(entry?.bonusAnswers.map((answer) => [answer.questionId, answer.optionId]) ?? []);
@@ -82,7 +96,7 @@ export default async function EntryPage({
       <div style={{ marginBottom: 20 }}>
         <h1 className="tg-h1">My entry</h1>
         <p className="tg-body tg-muted" style={{ marginTop: 8 }}>
-          {locked ? "Entries are locked." : "You can edit these picks until the event locks."}
+          {locked ? `Entries are locked for ${event.name}.` : `You can edit this ${event.name} entry until the event locks.`}
         </p>
         {query.saved && (
           <p className="tg-body-sm" style={{ marginTop: 8, color: "var(--accent-ink)", fontWeight: 600 }}>
@@ -180,6 +194,12 @@ export default async function EntryPage({
           </div>
         </Card>
       </form>
+
+      {entry && (
+        <Card style={{ marginTop: 24 }}>
+          <EntryScoreCard entry={entry} eventSlug={slug} />
+        </Card>
+      )}
 
       <AdRail />
     </PageShell>

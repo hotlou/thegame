@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Card, PageShell, Pill } from "@/components/ui";
 import { SiteNav } from "@/components/site-nav";
@@ -96,7 +97,15 @@ export default async function LeaderboardPage({ params }: { params: Promise<{ sl
               {entries.map((entry, index) => (
                 <tr key={entry.id}>
                   <td className="rank-cell">{index + 1}</td>
-                  <td>{entry.displayName}</td>
+                  <td>
+                    {visible ? (
+                      <Link className="tg-inline-link leaderboard-entry-link" href={`/events/${slug}/entries/${entry.id}`}>
+                        {entry.displayName}
+                      </Link>
+                    ) : (
+                      entry.displayName
+                    )}
+                  </td>
                   <td>{formatScore(entry.score?.teamPoints ?? 0)}</td>
                   <td>{formatScore(entry.score?.bonusQuestionPoints ?? 0)}</td>
                   <td className="tg-strong">{formatScore(entry.score?.totalPoints ?? 0)}</td>

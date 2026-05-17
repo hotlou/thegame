@@ -6,10 +6,12 @@ import { clsx } from "clsx";
 
 export function NavLinks({
   eventHref,
+  eventName,
   isAdmin,
   userEmail,
 }: {
   eventHref: string | null;
+  eventName: string | null;
   isAdmin: boolean;
   userEmail: string | null;
 }) {
@@ -23,21 +25,6 @@ export function NavLinks({
       <Link href="/" className={linkClass("/", true)}>
         Events
       </Link>
-      {eventHref && (
-        <Link href={eventHref} className={linkClass(eventHref, true)}>
-          Event
-        </Link>
-      )}
-      {eventHref && (
-        <Link href={`${eventHref}/leaderboard`} className={linkClass(`${eventHref}/leaderboard`)}>
-          Leaderboard
-        </Link>
-      )}
-      {eventHref && (
-        <Link href={`${eventHref}/entry`} className={linkClass(`${eventHref}/entry`)}>
-          My Entry
-        </Link>
-      )}
       {isAdmin && (
         <Link href="/admin" className={linkClass("/admin")}>
           Admin
@@ -52,6 +39,24 @@ export function NavLinks({
           </Link>
         )}
       </div>
+      {eventHref && eventName && (
+        <div className="tg-event-subnav">
+          <Link href={eventHref} className="tg-event-subnav__title">
+            {eventName}
+          </Link>
+          <div className="tg-event-subnav__links">
+            <Link href={eventHref} className={linkClass(eventHref, true)}>
+              Event
+            </Link>
+            <Link href={`${eventHref}/leaderboard`} className={linkClass(`${eventHref}/leaderboard`)}>
+              Leaderboard
+            </Link>
+            <Link href={`${eventHref}/entry`} className={linkClass(`${eventHref}/entry`)}>
+              My Entry
+            </Link>
+          </div>
+        </div>
+      )}
     </nav>
   );
 }

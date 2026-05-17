@@ -163,6 +163,29 @@ button {
   border-bottom: 1px solid var(--line);
   margin-bottom: 24px;
 }
+.tg-event-subnav {
+  flex: 1 0 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+.tg-event-subnav__title {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+.tg-event-subnav__title:hover {
+  color: var(--accent-ink);
+}
+.tg-event-subnav__links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 24px;
+}
 .tg-nav-right {
   display: flex;
   align-items: center;
@@ -476,6 +499,184 @@ button {
   color: var(--accent);
   cursor: pointer;
   text-decoration: underline;
+}
+.leaderboard-entry-link {
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+
+.page-title-row,
+.entry-score__header,
+.result-card__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.entry-score {
+  display: grid;
+  gap: 18px;
+}
+.entry-score__total {
+  min-width: 116px;
+  border-left: 3px solid var(--accent);
+  padding-left: 12px;
+  text-align: right;
+}
+.entry-score__total span {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+.entry-score__total strong {
+  display: block;
+  font-size: 30px;
+  line-height: 1;
+  margin-top: 4px;
+}
+.score-rules {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 1px;
+  border: 1px solid var(--line);
+  background: var(--line);
+}
+.score-rules div {
+  background: var(--panel-strong);
+  padding: 10px;
+}
+.score-rules span {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.3;
+}
+.score-rules strong {
+  display: block;
+  margin-top: 4px;
+  font-size: 18px;
+}
+.entry-score__table {
+  min-width: 860px;
+}
+.bonus-breakdown {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+.bonus-breakdown__list {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0 0;
+}
+.bonus-breakdown__list div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 16px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 10px;
+}
+.bonus-breakdown__list dt {
+  color: var(--muted);
+}
+.bonus-breakdown__list dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+.bonus-breakdown__hit {
+  color: var(--accent-ink);
+  margin-left: 8px;
+}
+.entry-score__footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 18px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.results-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 360px);
+  gap: 20px;
+}
+.division-results {
+  display: grid;
+  gap: 20px;
+}
+.results-table {
+  min-width: 680px;
+  margin-top: 14px;
+}
+.team-journey {
+  position: sticky;
+  top: 16px;
+}
+.journey-list {
+  list-style: none;
+  padding: 0;
+  margin: 16px 0 0;
+  border-top: 2px solid var(--foreground);
+}
+.journey-list li {
+  display: grid;
+  grid-template-columns: 82px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: baseline;
+  border-bottom: 1px solid var(--line);
+  padding: 10px 0;
+  font-size: 14px;
+}
+.journey-list__stage {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+.journey-list__score {
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+@media (max-width: 900px) {
+  .results-layout {
+    grid-template-columns: 1fr;
+  }
+  .team-journey {
+    position: static;
+  }
+  .score-rules {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .tg-event-subnav,
+  .page-title-row,
+  .entry-score__header,
+  .result-card__header {
+    align-items: flex-start;
+  }
+  .tg-event-subnav__links {
+    gap: 16px;
+  }
+  .score-rules {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .bonus-breakdown__list div,
+  .journey-list li {
+    grid-template-columns: 1fr;
+  }
+  .bonus-breakdown__list dd {
+    text-align: left;
+  }
+  .entry-score__footer {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
 }
 
 /* ---- Native text ad (inline, editorial) ---- */
