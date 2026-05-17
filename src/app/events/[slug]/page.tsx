@@ -6,6 +6,7 @@ import { SiteNav } from "@/components/site-nav";
 import { AdRail, TextAd } from "@/components/ad-slot";
 import { getPrisma } from "@/lib/prisma";
 import { entryIsLocked, picksAreVisible } from "@/lib/events";
+import { pointsByStage } from "@/lib/scoring";
 
 export const dynamic = "force-dynamic";
 
@@ -212,28 +213,31 @@ export default async function EventPage({
               <div id="team-journey" className="team-journey">
                 <div className="result-card__header">
                   <div>
-                    <h3 className="tg-h4">Team journey</h3>
+                    <h3 className="tg-h4">{selectedTeam.name} results</h3>
                     <p className="tg-body-sm tg-muted" style={{ marginTop: 4 }}>
-                      {selectedTeam.division.name} · seed {selectedTeam.seed} · bucket {selectedTeam.bucket}
+                      {selectedTeam.division.name} · seed {selectedTeam.seed} · {bucketLabel(selectedTeam.bucket)}
                     </p>
                   </div>
-                  <span className="tg-pill">{selectedTeam.name}</span>
                 </div>
                 <ol className="journey-list">
-                  {event.games
-                    .filter((game) => game.team1Id === selectedTeam.id || game.team2Id === selectedTeam.id)
-                    .map((game) => (
-                      <li key={game.id}>
-                        <span className="journey-list__stage">{stageLabel(game.stage)}</span>
-                        <span>
-                          <strong>{gameResultLabel(game, selectedTeam.id)}</strong>
-                          <span className="tg-muted"> {opponentLabel(game, selectedTeam.id)}</span>
-                        </span>
-                        <span className={game.status === "FINAL" ? "journey-list__score" : "tg-muted"}>
-                          {gameScoreLabel(game)}
-                        </span>
-                      </li>
-                    ))}
+                  {teamResultRows(
+                    selectedTeam,
+                    event.games.filter((game) => game.team1Id === selectedTeam.id || game.team2Id === selectedTeam.id),
+                  ).map((row) => (
+                    <li key={row.id}>
+                      <span className="journey-list__stage">{row.stage}</span>
+                      <span>
+                        <strong>{row.result}</strong>
+                        <span className="tg-muted"> {row.detail}</span>
+                      </span>
+                      <span className={row.score === "TBD" ? "tg-muted" : "journey-list__score"}>
+                        {row.score}
+                      </span>
+                      <span className={row.points > 0 ? "journey-list__points" : "tg-muted"}>
+                        {formatPointDelta(row.points)}
+                      </span>
+                    </li>
+                  ))}
                 </ol>
               </div>
             </Card>
@@ -292,7 +296,7 @@ export default async function EventPage({
                       <Link className="name" href={`/events/${event.slug}?team=${team.id}#team-journey`}>
                         {team.name}
                       </Link>
-                      <span className="bucket">B{team.bucket}</span>
+                      <span className="bucket">Bucket {team.bucket}</span>
                     </li>
                   ))}
                 </ol>
@@ -328,6 +332,10 @@ type ResultTeam = {
   id: string;
   name: string;
   seed: number;
+  bucket: number;
+  pool: string | null;
+  poolRank: number | null;
+  division: { name: string };
   scores: Array<{
     poolWins: number;
     poolWinner: boolean;
@@ -340,8 +348,12 @@ type ResultTeam = {
 };
 
 type ResultGame = {
+  id: string;
   stage: string;
   status: string;
+  championshipPath: boolean;
+  startsAt: Date | null;
+  sortOrder: number;
   team1Id: string | null;
   team2Id: string | null;
   team1Score: number | null;
@@ -382,6 +394,66 @@ function teamRecord(teamId: string, games: ResultGame[]) {
 
 function poolLosses(teamId: string, games: ResultGame[]) {
   return games.filter((game) => game.stage === "POOL" && losingTeamId(game) === teamId).length;
+}
+
+function teamResultRows(team: ResultTeam, games: ResultGame[]) {
+  const score = team.scores[0] ?? blankTeamScore();
+  const poolGames = games.filter((game) => game.stage === "POOL");
+  const bracketGames = games.filter((game) => game.stage !== "POOL");
+  const rows = [
+    ...poolGames.sort(compareJourneyGames).map((game) => gameResultRow(game, team.id)),
+    poolGames.length > 0 ? poolPlacementRow(team, score, poolGames) : null,
+    ...bracketGames.sort(compareJourneyGames).map((game) => gameResultRow(game, team.id)),
+  ];
+
+  return rows.filter((row): row is NonNullable<typeof row> => Boolean(row));
+}
+
+function gameResultRow(game: ResultGame, teamId: string) {
+  const points = gamePoints(game, teamId);
+  return {
+    id: game.id,
+    stage: stageLabel(game.stage),
+    result: gameResultLabel(game, teamId),
+    detail: opponentLabel(game, teamId),
+    score: gameScoreLabel(game, teamId),
+    points,
+  };
+}
+
+function poolPlacementRow(team: ResultTeam, score: ReturnType<typeof blankTeamScore>, poolGames: ResultGame[]) {
+  const losses = poolLosses(team.id, poolGames);
+  return {
+    id: `${team.id}-pool-placement`,
+    stage: "Pool place",
+    result: score.poolWinner ? "Pool winner" : poolPlacementLabel(team),
+    detail: team.pool ? `in Pool ${team.pool}` : `after pool play (${score.poolWins}-${losses})`,
+    score: `${score.poolWins}-${losses}`,
+    points: score.poolWinner ? pointsByStage.POOL : 0,
+  };
+}
+
+function poolPlacementLabel(team: ResultTeam) {
+  if (team.poolRank) return ordinal(team.poolRank);
+  return "Not pool winner";
+}
+
+function compareJourneyGames(a: ResultGame, b: ResultGame) {
+  const stageDiff = stageRank(a.stage) - stageRank(b.stage);
+  if (stageDiff !== 0) return stageDiff;
+  const aTime = a.startsAt?.getTime() ?? Number.POSITIVE_INFINITY;
+  const bTime = b.startsAt?.getTime() ?? Number.POSITIVE_INFINITY;
+  if (aTime !== bTime) return aTime - bTime;
+  return a.sortOrder - b.sortOrder;
+}
+
+function stageRank(stage: string) {
+  if (stage === "POOL") return 0;
+  if (stage === "PREQUARTER") return 1;
+  if (stage === "QUARTER") return 2;
+  if (stage === "SEMI") return 3;
+  if (stage === "FINAL") return 4;
+  return 5;
 }
 
 function bracketSummary(score: ReturnType<typeof blankTeamScore>) {
@@ -440,11 +512,39 @@ function opponentLabel(game: ResultGame, teamId: string) {
   return opponent ? `vs. ${opponent}` : "opponent TBD";
 }
 
-function gameScoreLabel(game: ResultGame) {
+function gameScoreLabel(game: ResultGame, teamId: string) {
   if (game.status !== "FINAL" || game.team1Score == null || game.team2Score == null) {
     return "TBD";
   }
-  return `${game.team1Score}-${game.team2Score}`;
+  return game.team1Id === teamId
+    ? `${game.team1Score}-${game.team2Score}`
+    : `${game.team2Score}-${game.team1Score}`;
+}
+
+function gamePoints(game: ResultGame, teamId: string) {
+  if (!game.championshipPath || winningTeamId(game) !== teamId) return 0;
+  if (game.stage === "POOL") return pointsByStage.POOL;
+  if (game.stage === "PREQUARTER") return pointsByStage.PREQUARTER;
+  if (game.stage === "QUARTER") return pointsByStage.QUARTER;
+  if (game.stage === "SEMI") return pointsByStage.SEMI;
+  if (game.stage === "FINAL") return pointsByStage.FINAL;
+  return 0;
+}
+
+function bucketLabel(bucket: number) {
+  if (bucket === 1) return "Bucket 1 (seeds 1-5)";
+  if (bucket === 2) return "Bucket 2 (seeds 6-12)";
+  if (bucket === 3) return "Bucket 3 (seeds 13-20)";
+  return `Bucket ${bucket}`;
+}
+
+function ordinal(value: number) {
+  const suffix = value === 1 ? "st" : value === 2 ? "nd" : value === 3 ? "rd" : "th";
+  return `${value}${suffix}`;
+}
+
+function formatPointDelta(points: number) {
+  return points > 0 ? `+${formatScore(points)}` : "+0";
 }
 
 function formatScore(score: number) {

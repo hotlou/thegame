@@ -110,7 +110,7 @@ export function EntryScoreCard({
                       formatTeam(pick.team)
                     )}
                     <div className="tg-muted" style={{ marginTop: 2, fontSize: 12 }}>
-                      Seed {pick.team.seed}, bucket {pick.team.bucket}
+                      Seed {pick.team.seed}, {bucketLabel(pick.team.bucket)}
                     </div>
                   </td>
                   <td className="tg-muted">{pathSummary(score)}</td>
@@ -187,8 +187,11 @@ function pathSummary(score: PickTeamScore) {
 
 function pickLabel(slot: string, kind: "REGULAR" | "BONUS") {
   if (kind === "BONUS") return "Bonus team";
-  if (slot === "B2A" || slot === "B2B") return "Bucket 2";
-  return `Bucket ${slot.replace("B", "")}`;
+  if (slot === "B1") return "Bucket 1 pick";
+  if (slot === "B2A") return "Bucket 2 pick A";
+  if (slot === "B2B") return "Bucket 2 pick B";
+  if (slot === "B3") return "Bucket 3 pick";
+  return "Regular pick";
 }
 
 function slotRank(slot: string) {
@@ -198,6 +201,13 @@ function slotRank(slot: string) {
 function formatTeam(team: EntryPick["team"]) {
   const gender = team.division.gender === "MENS" ? "Men's" : team.division.gender === "WOMENS" ? "Women's" : team.division.name;
   return `${gender} ${team.name}`;
+}
+
+function bucketLabel(bucket: number) {
+  if (bucket === 1) return "Bucket 1 (seeds 1-5)";
+  if (bucket === 2) return "Bucket 2 (seeds 6-12)";
+  if (bucket === 3) return "Bucket 3 (seeds 13-20)";
+  return `Bucket ${bucket}`;
 }
 
 function formatScore(score: number) {

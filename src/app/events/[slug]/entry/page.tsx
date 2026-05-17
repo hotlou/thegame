@@ -125,28 +125,28 @@ export default async function EntryPage({
               slots={[
                 {
                   name: "B1",
-                  label: "Bucket 1 regular pick",
+                  label: "Bucket 1 pick",
                   helper: "Seeds 1–5. Pick one team.",
                   bucket: 1,
                   value: pickBySlot.get("B1"),
                 },
                 {
                   name: "B2A",
-                  label: "Bucket 2 regular pick",
+                  label: "Bucket 2 pick A",
                   helper: "Seeds 6–12. Pick the first of two teams.",
                   bucket: 2,
                   value: pickBySlot.get("B2A"),
                 },
                 {
                   name: "B2B",
-                  label: "Bucket 2 regular pick",
+                  label: "Bucket 2 pick B",
                   helper: "Seeds 6–12. Pick the second of two teams.",
                   bucket: 2,
                   value: pickBySlot.get("B2B"),
                 },
                 {
                   name: "B3",
-                  label: "Bucket 3 regular pick",
+                  label: "Bucket 3 pick",
                   helper: "Seeds 13–20. Pick one team.",
                   bucket: 3,
                   value: pickBySlot.get("B3"),

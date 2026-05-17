@@ -82,7 +82,7 @@ export function TeamPicker({
                 </span>
                 <span className="tg-body-sm tg-muted" style={{ display: "block", marginTop: 2, textTransform: "none", letterSpacing: 0 }}>
                   {selectedTeam
-                    ? `${selectedTeam.seed}. ${selectedTeam.name} (${selectedTeam.division.gender === "MENS" ? "M" : "W"}, B${selectedTeam.bucket})`
+                    ? `${selectedTeam.seed}. ${selectedTeam.name} (${selectedTeam.division.gender === "MENS" ? "M" : "W"}, Bucket ${selectedTeam.bucket})`
                     : slot.helper}
                 </span>
               </span>
@@ -119,6 +119,7 @@ export function TeamPicker({
     </div>
   );
 }
+
 
 function TeamColumn({
   title,
