@@ -16,9 +16,6 @@ export async function SiteNav({ eventSlug }: { eventSlug?: string } = {}) {
         </span>
         <span>
           <Link href="/about">About</Link>
-          <a href="https://discord.gg/ultiworld" target="_blank" rel="noreferrer">
-            Discord
-          </a>
           <a href="https://ultiworld.com" target="_blank" rel="noreferrer">
             Ultiworld &#8599;
           </a>
