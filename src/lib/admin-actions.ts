@@ -723,6 +723,93 @@ export async function createBonusQuestionAction(formData: FormData) {
   revalidatePath("/admin/bonus");
 }
 
+export async function updateBonusQuestionAction(formData: FormData) {
+  await requireAdmin();
+  const eventId = String(formData.get("eventId") ?? "");
+  const questionId = String(formData.get("questionId") ?? "");
+  const prompt = String(formData.get("prompt") ?? "").trim();
+  const points = Number(formData.get("points") ?? 0);
+  const options = parseBonusOptions(String(formData.get("options") ?? ""));
+
+  if (!eventId || !questionId || !prompt || !points || options.length < 2) {
+    throw new Error("Bonus questions need a prompt, point value, and at least two options.");
+  }
+
+  const prisma = getPrisma();
+  const existingQuestion = await prisma.bonusQuestion.findFirstOrThrow({
+    where: { id: questionId, eventId },
+    include: { event: { select: { slug: true } }, options: { orderBy: { sortOrder: "asc" } } },
+  });
+
+  await prisma.$transaction(async (tx) => {
+    await tx.bonusQuestion.update({
+      where: { id: questionId },
+      data: { prompt, points },
+    });
+
+    await Promise.all(
+      options.map((label, index) => {
+        const existingOption = existingQuestion.options[index];
+        if (existingOption) {
+          return tx.bonusOption.update({
+            where: { id: existingOption.id },
+            data: { label, sortOrder: index },
+          });
+        }
+        return tx.bonusOption.create({
+          data: { questionId, label, sortOrder: index },
+        });
+      }),
+    );
+
+    const removedOptionIds = existingQuestion.options
+      .slice(options.length)
+      .map((option) => option.id);
+    if (removedOptionIds.length) {
+      await tx.bonusOption.deleteMany({ where: { id: { in: removedOptionIds } } });
+    }
+  });
+
+  await recalculateEventScores(eventId);
+  revalidateBonusAdmin(eventId, existingQuestion.event.slug);
+}
+
+export async function toggleBonusQuestionVisibilityAction(formData: FormData) {
+  await requireAdmin();
+  const eventId = String(formData.get("eventId") ?? "");
+  const questionId = String(formData.get("questionId") ?? "");
+  const isActive = String(formData.get("isActive") ?? "") === "true";
+  const prisma = getPrisma();
+  const question = await prisma.bonusQuestion.update({
+    where: { id: questionId },
+    data: { isActive },
+    include: { event: { select: { slug: true } } },
+  });
+
+  await recalculateEventScores(eventId);
+  revalidateBonusAdmin(eventId, question.event.slug);
+}
+
+export async function deleteBonusQuestionAction(formData: FormData) {
+  await requireAdmin();
+  const eventId = String(formData.get("eventId") ?? "");
+  const questionId = String(formData.get("questionId") ?? "");
+  const confirmed = String(formData.get("confirmDelete") ?? "") === "on";
+  if (!confirmed) {
+    throw new Error("Check confirm delete before deleting a bonus prop.");
+  }
+
+  const prisma = getPrisma();
+  const question = await prisma.bonusQuestion.findFirstOrThrow({
+    where: { id: questionId, eventId },
+    include: { event: { select: { slug: true } } },
+  });
+
+  await prisma.bonusQuestion.delete({ where: { id: questionId } });
+  await recalculateEventScores(eventId);
+  revalidateBonusAdmin(eventId, question.event.slug);
+}
+
 export async function setCorrectBonusOptionAction(formData: FormData) {
   await requireAdmin();
   const eventId = String(formData.get("eventId") ?? "");
@@ -740,8 +827,27 @@ export async function setCorrectBonusOptionAction(formData: FormData) {
   });
 
   await recalculateEventScores(eventId);
+  const event = await prisma.event.findUnique({ where: { id: eventId }, select: { slug: true } });
+  revalidateBonusAdmin(eventId, event?.slug);
+}
+
+function parseBonusOptions(value: string) {
+  return value
+    .split("\n")
+    .map((option) => option.trim())
+    .filter(Boolean);
+}
+
+function revalidateBonusAdmin(eventId: string, eventSlug?: string) {
   revalidatePath("/admin/bonus");
+  revalidatePath("/admin/entries");
+  revalidatePath("/admin/exports");
   revalidatePath("/");
+  if (eventSlug) {
+    revalidatePath(`/events/${eventSlug}`);
+    revalidatePath(`/events/${eventSlug}/entry`);
+    revalidatePath(`/events/${eventSlug}/leaderboard`);
+  }
 }
 
 function indexExistingGames<

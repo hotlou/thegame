@@ -27,7 +27,7 @@ export async function saveEntryAction(
     where: { slug },
     include: {
       teams: { include: { division: true } },
-      bonusQuestions: { include: { options: true } },
+      bonusQuestions: { where: { isActive: true }, include: { options: true } },
     },
   });
 

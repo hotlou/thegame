@@ -63,7 +63,7 @@ export default async function EventPage({
         include: { division: true, team1: true, team2: true },
         orderBy: [{ division: { sortOrder: "asc" } }, { sortOrder: "asc" }, { startsAt: "asc" }],
       },
-      bonusQuestions: { include: { options: true }, orderBy: { sortOrder: "asc" } },
+      bonusQuestions: { where: { isActive: true }, include: { options: true }, orderBy: { sortOrder: "asc" } },
     },
   });
   if (!event) notFound();

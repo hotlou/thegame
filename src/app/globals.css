@@ -359,6 +359,15 @@ button {
   padding: 12px 14px;
   animation: tg-yellow-fade 2400ms ease-out;
 }
+.tg-entry-success {
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  background: #ffffff;
+  color: var(--accent-ink);
+  font-weight: 700;
+  padding: 10px 12px;
+  animation: tg-success-fade 2400ms ease-out;
+}
 @keyframes tg-yellow-fade {
   0% {
     background: #fff176;
@@ -371,6 +380,20 @@ button {
   100% {
     background: #ffffff;
     box-shadow: 0 0 0 0 rgba(255, 213, 79, 0);
+  }
+}
+@keyframes tg-success-fade {
+  0% {
+    background: #a7f3d0;
+    box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.45);
+  }
+  35% {
+    background: #d1fae5;
+    box-shadow: 0 0 0 2px rgba(45, 212, 191, 0.24);
+  }
+  100% {
+    background: #ffffff;
+    box-shadow: 0 0 0 0 rgba(45, 212, 191, 0);
   }
 }
 

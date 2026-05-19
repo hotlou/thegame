@@ -2,7 +2,13 @@ import { Card, SubmitButton, Textarea, TextInput } from "@/components/ui";
 import { AdminEventSwitcher } from "@/components/admin-event-switcher";
 import { getAdminEvent, getAllEvents } from "@/lib/events";
 import { getPrisma } from "@/lib/prisma";
-import { createBonusQuestionAction, setCorrectBonusOptionAction } from "@/lib/admin-actions";
+import {
+  createBonusQuestionAction,
+  deleteBonusQuestionAction,
+  setCorrectBonusOptionAction,
+  toggleBonusQuestionVisibilityAction,
+  updateBonusQuestionAction,
+} from "@/lib/admin-actions";
 
 export default async function BonusPage({ searchParams }: { searchParams: Promise<{ event?: string }> }) {
   const [{ event: eventSlug }, events] = await Promise.all([searchParams, getAllEvents()]);
@@ -57,19 +63,56 @@ export default async function BonusPage({ searchParams }: { searchParams: Promis
         </Card>
 
         <Card>
-          <h1 className="tg-h2">Bonus props</h1>
+          <h1 className="tg-h2">Edit bonus props</h1>
           <div style={{ marginTop: 16, display: "grid", gap: 18 }}>
             {questions.map((question) => (
               <section
                 key={question.id}
                 style={{ borderBottom: "1px solid var(--line)", paddingBottom: 16 }}
               >
-                <h2 className="tg-h4" style={{ textTransform: "none", letterSpacing: 0 }}>
-                  {question.prompt}{" "}
-                  <span className="tg-muted" style={{ fontSize: 12, fontWeight: 400 }}>
-                    ({question.points} pts)
+                <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
+                  <h2 className="tg-h4" style={{ textTransform: "none", letterSpacing: 0 }}>
+                    {question.prompt}
+                  </h2>
+                  <span className={question.isActive ? "tg-pill tg-pill--accent" : "tg-pill tg-pill--red"}>
+                    {question.isActive ? "Visible" : "Hidden"}
                   </span>
-                </h2>
+                </div>
+
+                <form action={updateBonusQuestionAction} style={{ display: "grid", gap: 10 }}>
+                  <input type="hidden" name="eventId" value={event.id} />
+                  <input type="hidden" name="questionId" value={question.id} />
+                  <label className="tg-label">
+                    Prompt
+                    <TextInput name="prompt" required defaultValue={question.prompt} style={{ marginTop: 6 }} />
+                  </label>
+                  <label className="tg-label">
+                    Points
+                    <TextInput
+                      name="points"
+                      type="number"
+                      min={1}
+                      required
+                      defaultValue={question.points}
+                      style={{ marginTop: 6 }}
+                    />
+                  </label>
+                  <label className="tg-label">
+                    Options, one per line
+                    <Textarea
+                      name="options"
+                      required
+                      defaultValue={question.options.map((option) => option.label).join("\n")}
+                      style={{ marginTop: 6, minHeight: 110 }}
+                    />
+                  </label>
+                  <div>
+                    <button type="submit" className="tg-btn tg-btn--sm tg-btn--alt">
+                      Save changes
+                    </button>
+                  </div>
+                </form>
+
                 <div style={{ marginTop: 8, display: "flex", flexWrap: "wrap", gap: 6 }}>
                   {question.options.map((option) => (
                     <form key={option.id} action={setCorrectBonusOptionAction}>
@@ -77,6 +120,7 @@ export default async function BonusPage({ searchParams }: { searchParams: Promis
                       <input type="hidden" name="questionId" value={question.id} />
                       <input type="hidden" name="optionId" value={option.id} />
                       <button
+                        type="submit"
                         className="focus-ring"
                         style={{
                           borderRadius: 3,
@@ -93,6 +137,33 @@ export default async function BonusPage({ searchParams }: { searchParams: Promis
                       </button>
                     </form>
                   ))}
+                </div>
+
+                <div style={{ marginTop: 12, display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center" }}>
+                  <form action={toggleBonusQuestionVisibilityAction}>
+                    <input type="hidden" name="eventId" value={event.id} />
+                    <input type="hidden" name="questionId" value={question.id} />
+                    <input type="hidden" name="isActive" value={question.isActive ? "false" : "true"} />
+                    <button type="submit" className="tg-btn tg-btn--sm tg-btn--alt">
+                      {question.isActive ? "Hide" : "Show"}
+                    </button>
+                  </form>
+
+                  <form action={deleteBonusQuestionAction} style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
+                    <input type="hidden" name="eventId" value={event.id} />
+                    <input type="hidden" name="questionId" value={question.id} />
+                    <label className="tg-body-sm tg-muted" style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>
+                      <input type="checkbox" name="confirmDelete" required />
+                      Confirm delete
+                    </label>
+                    <button
+                      type="submit"
+                      className="tg-btn tg-btn--sm"
+                      style={{ background: "var(--danger)" }}
+                    >
+                      Delete
+                    </button>
+                  </form>
                 </div>
               </section>
             ))}

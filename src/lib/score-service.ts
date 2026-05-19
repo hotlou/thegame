@@ -67,7 +67,7 @@ export async function recalculateEventScores(eventId: string) {
       ).total;
 
       const bonusQuestionPoints = entry.bonusAnswers.reduce((sum, answer) => {
-        return sum + (answer.option.isCorrect ? answer.question.points : 0);
+        return sum + (answer.question.isActive && answer.option.isCorrect ? answer.question.points : 0);
       }, 0);
 
       await prisma.entryScore.upsert({

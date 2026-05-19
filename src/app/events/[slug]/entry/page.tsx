@@ -44,7 +44,11 @@ export default async function EntryPage({
     where: { slug },
     include: {
       teams: { include: { division: true }, orderBy: [{ division: { sortOrder: "asc" } }, { seed: "asc" }] },
-      bonusQuestions: { include: { options: { orderBy: { sortOrder: "asc" } } }, orderBy: { sortOrder: "asc" } },
+      bonusQuestions: {
+        where: { isActive: true },
+        include: { options: { orderBy: { sortOrder: "asc" } } },
+        orderBy: { sortOrder: "asc" },
+      },
     },
   });
   if (!event) notFound();
@@ -99,11 +103,6 @@ export default async function EntryPage({
         <p className="tg-body tg-muted" style={{ marginTop: 8 }}>
           {locked ? `Entries are locked for ${event.name}.` : `You can edit this ${event.name} entry until the event locks.`}
         </p>
-        {query.saved && (
-          <p className="tg-body-sm" style={{ marginTop: 8, color: "var(--accent-ink)", fontWeight: 600 }}>
-            Entry saved.
-          </p>
-        )}
       </div>
 
       <EntryForm action={action}>
@@ -194,6 +193,11 @@ export default async function EntryPage({
             {!locked && (
               <div style={{ display: "grid", gap: 10 }}>
                 <SubmitButton>Save entry</SubmitButton>
+                {query.saved && (
+                  <p role="status" className="tg-entry-success tg-body-sm">
+                    Entry saved.
+                  </p>
+                )}
                 <EntryFormErrors />
               </div>
             )}
