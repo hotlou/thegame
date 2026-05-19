@@ -53,8 +53,8 @@ describe("entry rules", () => {
       teams,
     );
 
-    expect(errors).toContain("Choose a Bucket 1 team.");
-    expect(errors).toContain("Choose your second Bucket 2 team.");
+    expect(errors).toContain("Choose a Favorites team.");
+    expect(errors).toContain("Choose your second Contenders team.");
     expect(errors).toContain("Choose a designated bonus team.");
   });
 });

@@ -27,10 +27,10 @@ export const entrySelectionSchema = z.object({
     .min(2, "Display name is required.")
     .max(80, "Display name must be 80 characters or fewer."),
   picks: z.object({
-    B1: z.string().min(1, "Choose a Bucket 1 team."),
-    B2A: z.string().min(1, "Choose your first Bucket 2 team."),
-    B2B: z.string().min(1, "Choose your second Bucket 2 team."),
-    B3: z.string().min(1, "Choose a Bucket 3 team."),
+    B1: z.string().min(1, "Choose a Favorites team."),
+    B2A: z.string().min(1, "Choose your first Contenders team."),
+    B2B: z.string().min(1, "Choose your second Contenders team."),
+    B3: z.string().min(1, "Choose an Underdogs team."),
     BONUS: z.string().min(1, "Choose a designated bonus team."),
   }),
   bonusAnswers: z.record(z.string(), z.string()).optional(),
@@ -48,6 +48,20 @@ export function bonusMultiplierForBucket(bucket: number) {
   if (bucket === 2) return 1.3;
   if (bucket === 3) return 2;
   return 1;
+}
+
+export function bucketName(bucket: number) {
+  if (bucket === 1) return "Favorites";
+  if (bucket === 2) return "Contenders";
+  if (bucket === 3) return "Underdogs";
+  return `Bucket ${bucket}`;
+}
+
+export function bucketLabel(bucket: number) {
+  if (bucket === 1) return "Favorites (seeds 1-5)";
+  if (bucket === 2) return "Contenders (seeds 6-12)";
+  if (bucket === 3) return "Underdogs (seeds 13-20)";
+  return `Bucket ${bucket}`;
 }
 
 export function validateEntrySelection(selection: EntrySelection, teams: EntryTeam[]) {
@@ -71,13 +85,13 @@ export function validateEntrySelection(selection: EntrySelection, teams: EntryTe
 
   const regularPicks = regularSlots.map((slot) => teamById.get(selection.picks[slot]));
   if (regularPicks[0]?.bucket !== 1) {
-    errors.push("The bucket 1 slot must be a seed from 1-5.");
+    errors.push("The Favorites slot must be a seed from 1-5.");
   }
   if (regularPicks[1]?.bucket !== 2 || regularPicks[2]?.bucket !== 2) {
-    errors.push("Both bucket 2 slots must be seeds from 6-12.");
+    errors.push("Both Contenders slots must be seeds from 6-12.");
   }
   if (regularPicks[3]?.bucket !== 3) {
-    errors.push("The bucket 3 slot must be a seed from 13-20.");
+    errors.push("The Underdogs slot must be a seed from 13-20.");
   }
 
   const mens = pickedTeams.filter((team) => team?.divisionGender === "MENS").length;

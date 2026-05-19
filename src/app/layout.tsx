@@ -17,7 +17,7 @@ const SITE_URL = getSiteUrl();
 const SITE_NAME = "TheGame";
 const SITE_TAGLINE = "Ultiworld's free college pick'em game";
 const SITE_DESCRIPTION =
-  "TheGame is Ultiworld's free pick'em for the USAU College and Club Championships. Pick four regular teams by seed bucket plus one bonus team, then climb the leaderboard.";
+  "TheGame is Ultiworld's free pick'em for the USAU College and Club Championships. Pick four regular teams by seed tier plus one bonus team, then climb the leaderboard.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

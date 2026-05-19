@@ -6,6 +6,7 @@ import { SiteNav } from "@/components/site-nav";
 import { AdRail, TextAd } from "@/components/ad-slot";
 import { getPrisma } from "@/lib/prisma";
 import { entryIsLocked, picksAreVisible } from "@/lib/events";
+import { bucketLabel, bucketName } from "@/lib/rules";
 import { pointsByStage } from "@/lib/scoring";
 
 export const dynamic = "force-dynamic";
@@ -96,7 +97,7 @@ export default async function EventPage({
             {event.updatedAt ? <> · Updated {formatDate(event.updatedAt)}</> : null}
           </p>
           <p className="tg-body" style={{ marginTop: 14, maxWidth: 580 }}>
-            Pick four regular teams by seed bucket, then designate one extra bonus team. Your five teams must
+            Pick four regular teams by seed tier, then designate one extra bonus team. Your five teams must
             include at least two men&apos;s teams and two women&apos;s teams.
           </p>
           <div style={{ marginTop: 22, display: "flex", gap: 12, flexWrap: "wrap" }}>
@@ -246,24 +247,24 @@ export default async function EventPage({
       )}
 
       <div className="tg-eyebrow">
-        <h2>The Buckets</h2>
+        <h2>The Tiers</h2>
         <span className="meta">Pick rules</span>
       </div>
       <section className="tg-grid tg-grid--3">
         <Card>
-          <h2 className="tg-h4">Bucket 1</h2>
+          <h2 className="tg-h4">Favorites</h2>
           <p className="tg-body-sm tg-muted" style={{ marginTop: 6 }}>
             Seeds 1–5. Pick one regular team.
           </p>
         </Card>
         <Card>
-          <h2 className="tg-h4">Bucket 2</h2>
+          <h2 className="tg-h4">Contenders</h2>
           <p className="tg-body-sm tg-muted" style={{ marginTop: 6 }}>
             Seeds 6–12. Pick two regular teams.
           </p>
         </Card>
         <Card>
-          <h2 className="tg-h4">Bucket 3</h2>
+          <h2 className="tg-h4">Underdogs</h2>
           <p className="tg-body-sm tg-muted" style={{ marginTop: 6 }}>
             Seeds 13–20. Pick one regular team.
           </p>
@@ -296,7 +297,7 @@ export default async function EventPage({
                       <Link className="name" href={`/events/${event.slug}?team=${team.id}#team-journey`}>
                         {team.name}
                       </Link>
-                      <span className="bucket">Bucket {team.bucket}</span>
+                      <span className="bucket">{bucketName(team.bucket)}</span>
                     </li>
                   ))}
                 </ol>
@@ -529,13 +530,6 @@ function gamePoints(game: ResultGame, teamId: string) {
   if (game.stage === "SEMI") return pointsByStage.SEMI;
   if (game.stage === "FINAL") return pointsByStage.FINAL;
   return 0;
-}
-
-function bucketLabel(bucket: number) {
-  if (bucket === 1) return "Bucket 1 (seeds 1-5)";
-  if (bucket === 2) return "Bucket 2 (seeds 6-12)";
-  if (bucket === 3) return "Bucket 3 (seeds 13-20)";
-  return `Bucket ${bucket}`;
 }
 
 function ordinal(value: number) {

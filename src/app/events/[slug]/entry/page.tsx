@@ -125,28 +125,28 @@ export default async function EntryPage({
               slots={[
                 {
                   name: "B1",
-                  label: "Bucket 1 pick",
+                  label: "Favorites pick",
                   helper: "Seeds 1–5. Pick one team.",
                   bucket: 1,
                   value: pickBySlot.get("B1"),
                 },
                 {
                   name: "B2A",
-                  label: "Bucket 2 pick A",
+                  label: "Contenders pick A",
                   helper: "Seeds 6–12. Pick the first of two teams.",
                   bucket: 2,
                   value: pickBySlot.get("B2A"),
                 },
                 {
                   name: "B2B",
-                  label: "Bucket 2 pick B",
+                  label: "Contenders pick B",
                   helper: "Seeds 6–12. Pick the second of two teams.",
                   bucket: 2,
                   value: pickBySlot.get("B2B"),
                 },
                 {
                   name: "B3",
-                  label: "Bucket 3 pick",
+                  label: "Underdogs pick",
                   helper: "Seeds 13–20. Pick one team.",
                   bucket: 3,
                   value: pickBySlot.get("B3"),
@@ -154,7 +154,7 @@ export default async function EntryPage({
                 {
                   name: "BONUS",
                   label: "Designated bonus team",
-                  helper: "Any bucket, no duplicate teams.",
+                  helper: "Any tier, no duplicate teams.",
                   bucket: "ANY",
                   value: pickBySlot.get("BONUS"),
                 },

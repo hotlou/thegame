@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { bonusMultiplierForBucket } from "@/lib/rules";
+import { bonusMultiplierForBucket, bucketLabel } from "@/lib/rules";
 import { pointsByStage } from "@/lib/scoring";
 
 type EntryScore = {
@@ -63,7 +63,7 @@ export function EntryScoreCard({
           <h2 className="tg-h3">Scoring detail</h2>
           <p className="tg-body-sm tg-muted" style={{ marginTop: 4 }}>
             Regular teams score their base points. The designated bonus team scores base points times
-            its bucket multiplier.
+            its tier multiplier.
           </p>
         </div>
         <div className="entry-score__total">
@@ -187,10 +187,10 @@ function pathSummary(score: PickTeamScore) {
 
 function pickLabel(slot: string, kind: "REGULAR" | "BONUS") {
   if (kind === "BONUS") return "Bonus team";
-  if (slot === "B1") return "Bucket 1 pick";
-  if (slot === "B2A") return "Bucket 2 pick A";
-  if (slot === "B2B") return "Bucket 2 pick B";
-  if (slot === "B3") return "Bucket 3 pick";
+  if (slot === "B1") return "Favorites pick";
+  if (slot === "B2A") return "Contenders pick A";
+  if (slot === "B2B") return "Contenders pick B";
+  if (slot === "B3") return "Underdogs pick";
   return "Regular pick";
 }
 
@@ -201,13 +201,6 @@ function slotRank(slot: string) {
 function formatTeam(team: EntryPick["team"]) {
   const gender = team.division.gender === "MENS" ? "Men's" : team.division.gender === "WOMENS" ? "Women's" : team.division.name;
   return `${gender} ${team.name}`;
-}
-
-function bucketLabel(bucket: number) {
-  if (bucket === 1) return "Bucket 1 (seeds 1-5)";
-  if (bucket === 2) return "Bucket 2 (seeds 6-12)";
-  if (bucket === 3) return "Bucket 3 (seeds 13-20)";
-  return `Bucket ${bucket}`;
 }
 
 function formatScore(score: number) {

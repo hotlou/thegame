@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { bucketName } from "@/lib/rules";
 
 type Team = {
   id: string;
@@ -106,7 +107,7 @@ export function TeamPicker({
                 </span>
                 <span className="tg-body-sm tg-muted" style={{ display: "block", marginTop: 2, textTransform: "none", letterSpacing: 0 }}>
                   {selectedTeam
-                    ? `${selectedTeam.seed}. ${selectedTeam.name} (${selectedTeam.division.gender === "MENS" ? "M" : "W"}, Bucket ${selectedTeam.bucket})`
+                    ? `${selectedTeam.seed}. ${selectedTeam.name} (${selectedTeam.division.gender === "MENS" ? "M" : "W"}, ${bucketName(selectedTeam.bucket)})`
                     : slot.helper}
                 </span>
               </span>
@@ -184,7 +185,7 @@ function TeamColumn({
           const selectedInSlot = selectedSlotByTeamId.get(team.id);
           const disabledReason =
             selectedInSlot && selectedInSlot.name !== slotName
-              ? `already chosen in bucket ${team.bucket}`
+              ? `already chosen in ${bucketName(team.bucket)}`
               : "";
           return (
             <span key={team.id} title={disabledReason || undefined} style={{ display: "inline-flex" }}>

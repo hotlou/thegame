@@ -23,7 +23,7 @@ export default function AboutPage() {
           <h1 className="tg-h1">About TheGame</h1>
           <p className="tg-body" style={{ marginTop: 12 }}>
             TheGame is Ultiworld&apos;s free pick&apos;em contest for college ultimate championship weekends.
-            Pick teams from each seed bucket, choose a bonus team, follow the results, and climb the leaderboard
+            Pick teams from each seed tier, choose a bonus team, follow the results, and climb the leaderboard
             as the tournament unfolds.
           </p>
           <p className="tg-body tg-muted" style={{ marginTop: 12 }}>
