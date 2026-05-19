@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { auth } from "@/auth";
 import { Card, PageShell, Select, SubmitButton, TextInput } from "@/components/ui";
-import { EntryForm } from "@/components/entry-form";
+import { EntryForm, EntryFormErrors } from "@/components/entry-form";
 import { EntryScoreCard } from "@/components/entry-score-card";
 import { SiteNav } from "@/components/site-nav";
 import { TeamPicker } from "@/components/team-picker";
@@ -191,7 +191,12 @@ export default async function EntryPage({
                 </Select>
               </label>
             ))}
-            {!locked && <SubmitButton>Save entry</SubmitButton>}
+            {!locked && (
+              <div style={{ display: "grid", gap: 10 }}>
+                <SubmitButton>Save entry</SubmitButton>
+                <EntryFormErrors />
+              </div>
+            )}
           </div>
         </Card>
       </EntryForm>

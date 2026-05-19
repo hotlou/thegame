@@ -351,6 +351,28 @@ button {
   padding: 20px;
   box-shadow: none;
 }
+.tg-entry-error {
+  border: 1px solid var(--danger);
+  border-radius: 4px;
+  background: #ffffff;
+  color: var(--danger);
+  padding: 12px 14px;
+  animation: tg-yellow-fade 2400ms ease-out;
+}
+@keyframes tg-yellow-fade {
+  0% {
+    background: #fff176;
+    box-shadow: 0 0 0 3px rgba(255, 213, 79, 0.55);
+  }
+  35% {
+    background: #fff8c6;
+    box-shadow: 0 0 0 2px rgba(255, 213, 79, 0.28);
+  }
+  100% {
+    background: #ffffff;
+    box-shadow: 0 0 0 0 rgba(255, 213, 79, 0);
+  }
+}
 
 /* ---- Type helpers ---- */
 .tg-h-hero {
