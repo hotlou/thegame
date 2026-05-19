@@ -21,13 +21,17 @@ export type EntrySelection = {
 };
 
 export const entrySelectionSchema = z.object({
-  displayName: z.string().trim().min(2, "Display name is required").max(80),
+  displayName: z
+    .string()
+    .trim()
+    .min(2, "Display name is required.")
+    .max(80, "Display name must be 80 characters or fewer."),
   picks: z.object({
-    B1: z.string().min(1),
-    B2A: z.string().min(1),
-    B2B: z.string().min(1),
-    B3: z.string().min(1),
-    BONUS: z.string().min(1),
+    B1: z.string().min(1, "Choose a Bucket 1 team."),
+    B2A: z.string().min(1, "Choose your first Bucket 2 team."),
+    B2B: z.string().min(1, "Choose your second Bucket 2 team."),
+    B3: z.string().min(1, "Choose a Bucket 3 team."),
+    BONUS: z.string().min(1, "Choose a designated bonus team."),
   }),
   bonusAnswers: z.record(z.string(), z.string()).optional(),
 });

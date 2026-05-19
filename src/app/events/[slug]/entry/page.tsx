@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { auth } from "@/auth";
 import { Card, PageShell, Select, SubmitButton, TextInput } from "@/components/ui";
+import { EntryForm } from "@/components/entry-form";
 import { EntryScoreCard } from "@/components/entry-score-card";
 import { SiteNav } from "@/components/site-nav";
 import { TeamPicker } from "@/components/team-picker";
@@ -105,7 +106,7 @@ export default async function EntryPage({
         )}
       </div>
 
-      <form action={action} className="tg-grid tg-grid--entry">
+      <EntryForm action={action}>
         <Card>
           <div style={{ display: "grid", gap: 16 }}>
             <label className="tg-label">
@@ -193,7 +194,7 @@ export default async function EntryPage({
             {!locked && <SubmitButton>Save entry</SubmitButton>}
           </div>
         </Card>
-      </form>
+      </EntryForm>
 
       {entry && (
         <Card style={{ marginTop: 24 }}>

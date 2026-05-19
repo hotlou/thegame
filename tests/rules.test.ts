@@ -43,4 +43,18 @@ describe("entry rules", () => {
     expect(errors).toContain("Each selected team must be unique.");
     expect(errors).toContain("Entries must include at least two men's teams and two women's teams.");
   });
+
+  it("returns helpful messages for missing picks", () => {
+    const errors = validateEntrySelection(
+      {
+        displayName: "Keith",
+        picks: { B1: "", B2A: "m6", B2B: "", B3: "w14", BONUS: "" },
+      },
+      teams,
+    );
+
+    expect(errors).toContain("Choose a Bucket 1 team.");
+    expect(errors).toContain("Choose your second Bucket 2 team.");
+    expect(errors).toContain("Choose a designated bonus team.");
+  });
 });
