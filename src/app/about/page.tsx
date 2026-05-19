@@ -40,6 +40,15 @@ export default function AboutPage() {
             weekend experience.
           </p>
         </Card>
+
+        <Card>
+          <h2 className="tg-h2">Email &amp; Marketing</h2>
+          <p className="tg-body tg-muted" style={{ marginTop: 12 }}>
+            By signing up for TheGame, you acknowledge that we or our partners &mdash; Ultiworld, Unbenchable,
+            UFA Almanac, and Combat Candy &mdash; may use your email address for marketing purposes and to
+            contact you in the event you win a prize.
+          </p>
+        </Card>
       </div>
     </PageShell>
   );
