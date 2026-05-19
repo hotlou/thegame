@@ -154,44 +154,67 @@ button {
 
 /* ---- Site nav ---- */
 .tg-nav {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 28px;
-  padding: 12px 0;
+  display: grid;
+  gap: 0;
+  padding: 0;
   border-bottom: 1px solid var(--line);
   margin-bottom: 24px;
 }
-.tg-event-subnav {
-  flex: 1 0 100%;
+.tg-nav__primary {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 20px;
+  padding: 12px 0;
+}
+.tg-nav__main-links,
+.tg-nav__utility,
+.tg-event-subnav__links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.tg-nav__main-links {
+  gap: 28px;
+}
+.tg-nav__utility {
   gap: 14px;
+  justify-content: flex-end;
+}
+.tg-nav__utility .tg-link {
+  color: var(--muted);
+}
+.tg-event-subnav {
+  display: grid;
+  grid-template-columns: minmax(220px, auto) 1fr;
+  align-items: baseline;
+  justify-content: start;
+  column-gap: 28px;
+  row-gap: 8px;
   border-top: 1px solid var(--line);
-  padding-top: 10px;
+  padding: 14px 0 12px 18px;
+  position: relative;
+}
+.tg-event-subnav::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 14px;
+  bottom: 12px;
+  width: 3px;
+  background: var(--accent);
 }
 .tg-event-subnav__title {
   color: var(--muted);
   font-family: var(--font-mono);
   font-size: 12px;
+  line-height: 1.5;
 }
 .tg-event-subnav__title:hover {
   color: var(--accent-ink);
 }
 .tg-event-subnav__links {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 24px;
-}
-.tg-nav-right {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  font-size: 13px;
-  margin-left: auto;
+  gap: 22px;
 }
 .tg-link {
   cursor: pointer;
@@ -209,6 +232,19 @@ button {
 }
 .tg-link:hover {
   color: var(--accent-ink);
+}
+@media (max-width: 760px) {
+  .tg-nav__primary {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .tg-nav__utility {
+    justify-content: flex-start;
+  }
+  .tg-event-subnav {
+    grid-template-columns: 1fr;
+    padding-left: 14px;
+  }
 }
 
 /* ---- Buttons ---- */

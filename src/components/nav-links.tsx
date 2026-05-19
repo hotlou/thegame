@@ -22,29 +22,34 @@ export function NavLinks({
 
   return (
     <nav className="tg-nav">
-      <Link href="/" className={linkClass("/", true)}>
-        Events
-      </Link>
-      {isAdmin && (
-        <Link href="/admin" className={linkClass("/admin")}>
-          Admin
-        </Link>
-      )}
-      <div className="tg-nav-right">
-        {userEmail ? (
-          <span className="tg-pill">{userEmail}</span>
-        ) : (
-          <Link href="/sign-in" className="tg-btn tg-btn--sm">
-            Sign in
+      <div className="tg-nav__primary">
+        <div className="tg-nav__main-links">
+          <Link href="/" className={linkClass("/", true)}>
+            Events
           </Link>
-        )}
+        </div>
+        <div className="tg-nav__utility">
+          {isAdmin && (
+            <Link href="/admin" className={linkClass("/admin")}>
+              Admin
+            </Link>
+          )}
+          {userEmail ? (
+            <span className="tg-pill">{userEmail}</span>
+          ) : (
+            <Link href="/sign-in" className="tg-btn tg-btn--sm">
+              Sign in
+            </Link>
+          )}
+        </div>
       </div>
+
       {eventHref && eventName && (
         <div className="tg-event-subnav">
           <Link href={eventHref} className="tg-event-subnav__title">
             {eventName}
           </Link>
-          <div className="tg-event-subnav__links">
+          <div className="tg-event-subnav__links" aria-label="Event navigation">
             <Link href={eventHref} className={linkClass(eventHref, true)}>
               Event
             </Link>
