@@ -7,7 +7,7 @@ import { getPrisma } from "@/lib/prisma";
 import { importDraftSchema, makeSourceGameKey, parseUsauScheduleHtml } from "@/lib/usau-import";
 import { bucketForSeed } from "@/lib/rules";
 import { recalculateEventScores } from "@/lib/score-service";
-import { mapTeamsByName, normalizeName } from "@/lib/result-import";
+import { applyResultsImport } from "@/lib/results-importer";
 import { slugify, uniqueSlug } from "@/lib/slug";
 import { dateFromLocalDateTime, normalizeTimeZone } from "@/lib/time-zone";
 
@@ -408,112 +408,8 @@ export async function applyResultsImportAction(formData: FormData) {
   const rawDraft = String(formData.get("draft") ?? "");
   const overwriteManual = formData.get("overwriteManual") === "true";
   const draft = importDraftSchema.parse(JSON.parse(rawDraft));
-  const prisma = getPrisma();
 
-  const [teams, existingGames] = await Promise.all([
-    prisma.team.findMany({ where: { eventId, divisionId } }),
-    prisma.game.findMany({
-      where: { eventId, divisionId },
-      include: { team1: true, team2: true },
-    }),
-  ]);
-  const teamByName = mapTeamsByName(teams);
-  const existingByKey = indexExistingGames(existingGames);
-  const summary = {
-    created: 0,
-    updated: 0,
-    skippedManual: 0,
-    skippedUnmatched: 0,
-    scheduledOnly: 0,
-  };
-
-  for (const game of draft.games) {
-    const team1 = game.team1Name ? teamByName.get(normalizeName(game.team1Name)) : null;
-    const team2 = game.team2Name ? teamByName.get(normalizeName(game.team2Name)) : null;
-    if (!team1 || !team2) {
-      summary.skippedUnmatched += 1;
-      continue;
-    }
-    if (game.status !== "FINAL") {
-      summary.scheduledOnly += 1;
-    }
-
-    const fallbackSourceGameKey = makeSourceGameKey({
-      stage: game.stage,
-      pool: game.pool,
-      team1Name: game.team1Name,
-      team2Name: game.team2Name,
-      sortOrder: game.sortOrder,
-    });
-    const existing = existingByKey.get(game.sourceGameKey) ?? existingByKey.get(fallbackSourceGameKey);
-    const importedData = {
-      stage: game.stage,
-      label: game.label,
-      pool: game.pool,
-      championshipPath: game.championshipPath,
-      team1Id: team1.id,
-      team2Id: team2.id,
-      team1Score: game.team1Score ?? null,
-      team2Score: game.team2Score ?? null,
-      status: game.status,
-      sourceUrl: draft.sourceUrl,
-      sourceGameKey: game.sourceGameKey,
-      lastImportedAt: new Date(),
-      resultSource: "IMPORTED" as const,
-      manualOverride: false,
-    };
-
-    if (!existing) {
-      await prisma.game.create({
-        data: {
-          eventId,
-          divisionId,
-          ...importedData,
-          sortOrder: game.sortOrder,
-        },
-      });
-      summary.created += 1;
-      continue;
-    }
-
-    if (existing.manualOverride && !overwriteManual) {
-      summary.skippedManual += 1;
-      continue;
-    }
-
-    await prisma.game.update({
-      where: { id: existing.id },
-      data: importedData,
-    });
-    summary.updated += 1;
-  }
-
-  if (draft.sourceUrl) {
-    const division = await prisma.division.findFirstOrThrow({ where: { id: divisionId, eventId } });
-    await Promise.all([
-      prisma.division.update({
-        where: { id: divisionId },
-        data: { usauUrl: draft.sourceUrl },
-      }),
-      prisma.importSource.upsert({
-        where: { eventId_sourceUrl: { eventId, sourceUrl: draft.sourceUrl } },
-        create: {
-          eventId,
-          divisionId,
-          provider: "USAU",
-          sourceUrl: draft.sourceUrl,
-          sourceTitle: draft.divisionName || division.name,
-          lastImportedAt: new Date(),
-        },
-        update: {
-          divisionId,
-          sourceTitle: draft.divisionName || division.name,
-          isActive: true,
-          lastImportedAt: new Date(),
-        },
-      }),
-    ]);
-  }
+  const summary = await applyResultsImport({ eventId, divisionId, draft, overwriteManual });
 
   await recalculateEventScores(eventId);
   revalidatePath("/admin/games");
