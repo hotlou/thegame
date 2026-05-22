@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { getPrisma } from "@/lib/prisma";
 import { importDivisionFromUrl } from "@/lib/results-importer";
 import { recalculateEventScores } from "@/lib/score-service";
+import { snapshotEntryRanksIfStale } from "@/lib/entry-snapshots";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -55,6 +56,7 @@ export async function GET(request: Request) {
 
     if (sources.some((source) => source.ok)) {
       await recalculateEventScores(event.id);
+      await snapshotEntryRanksIfStale(event.id);
     }
     eventResults.push({ eventId: event.id, slug: event.slug, sources });
   }

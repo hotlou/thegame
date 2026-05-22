@@ -18,6 +18,16 @@ type PickTeamScore = {
   basePoints: number;
 };
 
+export type NextGameInfo = {
+  status: "SCHEDULED" | "FINAL";
+  startsAt: Date | string | null;
+  opponentName: string;
+  label?: string | null;
+  team1Score?: number | null;
+  team2Score?: number | null;
+  teamIsHome: boolean;
+};
+
 type EntryPick = {
   id: string;
   kind: "REGULAR" | "BONUS";
@@ -49,10 +59,14 @@ export function EntryScoreCard({
   entry,
   eventSlug,
   showTeamLinks = true,
+  nextGameByTeamId,
+  timeZone,
 }: {
   entry: Entry;
   eventSlug: string;
   showTeamLinks?: boolean;
+  nextGameByTeamId?: Map<string, NextGameInfo>;
+  timeZone?: string;
 }) {
   const picks = [...entry.picks].sort((a, b) => slotRank(a.slot) - slotRank(b.slot));
 
@@ -112,6 +126,11 @@ export function EntryScoreCard({
                     <div className="tg-muted" style={{ marginTop: 2, fontSize: 12 }}>
                       Seed {pick.team.seed}, {bucketLabel(pick.team.bucket)}
                     </div>
+                    {nextGameByTeamId?.get(pick.team.id) && (
+                      <div className="tg-next-game" style={{ marginTop: 4 }}>
+                        {formatNextGame(nextGameByTeamId.get(pick.team.id)!, timeZone)}
+                      </div>
+                    )}
                   </td>
                   <td className="tg-muted">{pathSummary(score)}</td>
                   <td>{formatScore(score.basePoints)}</td>
@@ -201,6 +220,40 @@ function slotRank(slot: string) {
 function formatTeam(team: EntryPick["team"]) {
   const gender = team.division.gender === "MENS" ? "Men's" : team.division.gender === "WOMENS" ? "Women's" : team.division.name;
   return `${gender} ${team.name}`;
+}
+
+function formatNextGame(info: NextGameInfo, timeZone?: string) {
+  const prefix = info.teamIsHome ? "vs" : "at";
+  if (info.status === "FINAL") {
+    const us = info.teamIsHome ? info.team1Score : info.team2Score;
+    const them = info.teamIsHome ? info.team2Score : info.team1Score;
+    if (us != null && them != null) {
+      const verb = us > them ? "won" : us < them ? "lost" : "tied";
+      return (
+        <span className="tg-next-game__line tg-next-game__line--final">
+          {info.label ? `${info.label}: ` : ""}{verb} {us}–{them} {prefix} {info.opponentName}
+        </span>
+      );
+    }
+  }
+  return (
+    <span className="tg-next-game__line">
+      Next: {prefix} {info.opponentName}
+      {info.startsAt && (
+        <span className="tg-muted"> · {formatGameTime(info.startsAt, timeZone)}</span>
+      )}
+    </span>
+  );
+}
+
+function formatGameTime(value: Date | string, timeZone?: string) {
+  const date = typeof value === "string" ? new Date(value) : value;
+  return new Intl.DateTimeFormat("en-US", {
+    weekday: "short",
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: timeZone ?? "America/Chicago",
+  }).format(date);
 }
 
 function formatScore(score: number) {

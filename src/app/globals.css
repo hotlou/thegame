@@ -515,11 +515,19 @@ button {
 }
 .tg-team-list li {
   display: grid;
-  grid-template-columns: 36px 1fr auto;
+  grid-template-columns: 36px 1fr auto auto;
   gap: 12px;
   padding: 8px 4px;
   border-bottom: 1px solid var(--line);
   align-items: baseline;
+}
+.tg-team-list__consensus {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.02em;
+  min-width: 32px;
+  text-align: right;
 }
 .tg-team-list li .rank {
   font-family: var(--font-mono);
@@ -819,6 +827,147 @@ button {
   border: 0;
   margin: 0;
   padding: 6px 0;
+}
+
+.tg-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 0.02em;
+}
+.tg-live__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--muted);
+  box-shadow: 0 0 0 0 rgba(0, 0, 0, 0);
+}
+.tg-live[data-live="true"] .tg-live__dot {
+  background: #2ecc71;
+  animation: tg-pulse 2s ease-in-out infinite;
+}
+.tg-live[data-live="true"] .tg-live__label {
+  color: #1e8449;
+}
+.tg-live__time {
+  font-weight: 400;
+  color: var(--muted);
+}
+@keyframes tg-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(46, 204, 113, 0.55); }
+  50% { box-shadow: 0 0 0 6px rgba(46, 204, 113, 0); }
+}
+
+.tg-leaderboard-row--me {
+  background: rgba(255, 217, 102, 0.32) !important;
+}
+.tg-leaderboard-row--me td {
+  border-bottom-color: rgba(255, 217, 102, 0.6);
+}
+.tg-you-tag {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 6px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-radius: 3px;
+  background: var(--foreground);
+  color: var(--background);
+  vertical-align: 1px;
+}
+.tg-delta {
+  display: inline-block;
+  min-width: 32px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  text-align: left;
+}
+.tg-delta--up { color: #1e8449; }
+.tg-delta--down { color: #c0392b; }
+.tg-delta--flat { color: var(--muted); }
+.tg-delta--new {
+  color: var(--secondary);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.tg-next-game {
+  font-size: 12px;
+  margin-top: 4px;
+}
+.tg-next-game__line {
+  color: var(--foreground);
+  font-weight: 500;
+}
+.tg-next-game__line--final {
+  color: var(--muted);
+}
+
+.tg-my-entry-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  background: var(--foreground);
+  color: var(--background);
+  padding: 10px 18px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  text-decoration: none;
+  box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.18);
+  font-size: 13px;
+  transition: filter 120ms ease;
+}
+.tg-my-entry-bar:hover { filter: brightness(1.15); }
+.tg-my-entry-bar__label {
+  display: block;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.65;
+  margin-bottom: 2px;
+}
+.tg-my-entry-bar__rank,
+.tg-my-entry-bar__total {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.tg-my-entry-bar__rank-value,
+.tg-my-entry-bar__total-value {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 700;
+}
+.tg-my-entry-bar__name {
+  margin-left: auto;
+  font-weight: 600;
+  max-width: 50%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tg-my-entry-bar__cta {
+  opacity: 0.7;
+  font-weight: 500;
+}
+body:has(.tg-my-entry-bar) {
+  padding-bottom: 60px;
+}
+@media (max-width: 540px) {
+  .tg-my-entry-bar { font-size: 12px; padding: 8px 12px; gap: 14px; }
+  .tg-my-entry-bar__rank-value,
+  .tg-my-entry-bar__total-value { font-size: 16px; }
+  body:has(.tg-my-entry-bar) { padding-bottom: 70px; }
 }
 
 /* ---- Ad slots ---- */

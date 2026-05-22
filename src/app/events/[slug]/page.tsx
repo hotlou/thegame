@@ -1,9 +1,11 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { auth } from "@/auth";
 import { Card, ButtonLink, PageShell, Pill } from "@/components/ui";
 import { SiteNav } from "@/components/site-nav";
 import { AdRail, InlineTableAd, TextAd } from "@/components/ad-slot";
+import { LiveStatus } from "@/components/live-status";
 import { getPrisma } from "@/lib/prisma";
 import { entryIsLocked, picksAreVisible } from "@/lib/events";
 import { bucketLabel, bucketName } from "@/lib/rules";
@@ -51,7 +53,7 @@ export default async function EventPage({
   params: Promise<{ slug: string }>;
   searchParams: Promise<{ team?: string }>;
 }) {
-  const [{ slug }, query] = await Promise.all([params, searchParams]);
+  const [{ slug }, query, session] = await Promise.all([params, searchParams, auth()]);
   const event = await getPrisma().event.findUnique({
     where: { slug },
     include: {
@@ -73,6 +75,41 @@ export default async function EventPage({
   const visible = picksAreVisible(event);
   const dateMeta = event.startsAt ? formatDate(event.startsAt) : null;
   const selectedTeam = event.teams.find((team) => team.id === query.team) ?? event.teams[0] ?? null;
+
+  const [latestImport, myEntry, pickCounts] = await Promise.all([
+    getPrisma().importSource.aggregate({
+      where: { eventId: event.id, isActive: true },
+      _max: { lastImportedAt: true },
+    }),
+    session?.user?.id
+      ? getPrisma().entry.findUnique({
+          where: { eventId_userId: { eventId: event.id, userId: session.user.id } },
+          select: { id: true },
+        })
+      : Promise.resolve(null),
+    getPrisma().entryPick.groupBy({
+      by: ["teamId"],
+      where: { entry: { eventId: event.id } },
+      _count: { _all: true },
+    }),
+  ]);
+  const totalEntries = await getPrisma().entry.count({ where: { eventId: event.id } });
+  const pickCountByTeam = new Map(pickCounts.map((row) => [row.teamId, row._count._all]));
+
+  const primaryCtaHref = !session?.user
+    ? `/sign-in?callbackUrl=${encodeURIComponent(`/events/${event.slug}/entry`)}`
+    : `/events/${event.slug}/entry`;
+  const primaryCtaLabel = !session?.user
+    ? locked
+      ? "Sign in to view your entry"
+      : "Sign in to make picks"
+    : myEntry
+      ? locked
+        ? "View my entry"
+        : "Edit my entry"
+      : locked
+        ? "Entries closed"
+        : "Make my picks";
 
   return (
     <PageShell>
@@ -100,13 +137,12 @@ export default async function EventPage({
             Pick four regular teams by seed tier, then designate one extra bonus team. Your five teams must
             include at least two men&apos;s teams and two women&apos;s teams.
           </p>
-          <div style={{ marginTop: 22, display: "flex", gap: 12, flexWrap: "wrap" }}>
-            <ButtonLink href={`/events/${event.slug}/entry`}>
-              {locked ? "View my entry" : "Make my picks"}
-            </ButtonLink>
+          <div style={{ marginTop: 22, display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
+            <ButtonLink href={primaryCtaHref}>{primaryCtaLabel}</ButtonLink>
             <ButtonLink href={`/events/${event.slug}/leaderboard`} variant="alt">
               Leaderboard
             </ButtonLink>
+            <LiveStatus lastImportedAt={latestImport._max.lastImportedAt} />
           </div>
         </section>
 
@@ -296,15 +332,24 @@ export default async function EventPage({
                   {division.name}
                 </h3>
                 <ol className="tg-team-list">
-                  {teams.map((team) => (
-                    <li key={team.id}>
-                      <span className="rank">{team.seed}</span>
-                      <Link className="name" href={`/events/${event.slug}?team=${team.id}#team-journey`}>
-                        {team.name}
-                      </Link>
-                      <span className="bucket">{bucketName(team.bucket)}</span>
-                    </li>
-                  ))}
+                  {teams.map((team) => {
+                    const picked = pickCountByTeam.get(team.id) ?? 0;
+                    const pct = visible && totalEntries > 0 ? Math.round((picked / totalEntries) * 100) : null;
+                    return (
+                      <li key={team.id}>
+                        <span className="rank">{team.seed}</span>
+                        <Link className="name" href={`/events/${event.slug}?team=${team.id}#team-journey`}>
+                          {team.name}
+                        </Link>
+                        <span className="bucket">{bucketName(team.bucket)}</span>
+                        {pct != null && (
+                          <span className="tg-team-list__consensus" title={`Picked by ${picked} of ${totalEntries} entries`}>
+                            {pct}%
+                          </span>
+                        )}
+                      </li>
+                    );
+                  })}
                 </ol>
                 {teams.length === 0 && <p className="tg-body-sm tg-muted">No teams imported yet.</p>}
               </div>

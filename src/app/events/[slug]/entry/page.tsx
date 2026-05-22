@@ -10,6 +10,7 @@ import { AdRail } from "@/components/ad-slot";
 import { getPrisma } from "@/lib/prisma";
 import { entryIsLocked } from "@/lib/events";
 import { saveEntryAction } from "@/lib/entry-actions";
+import { buildNextGameMap } from "@/lib/next-game";
 
 export const dynamic = "force-dynamic";
 
@@ -89,6 +90,22 @@ export default async function EntryPage({
   const answerByQuestion = new Map(entry?.bonusAnswers.map((answer) => [answer.questionId, answer.optionId]) ?? []);
   const action = saveEntryAction.bind(null, slug);
 
+  const nextGameByTeamId = entry
+    ? buildNextGameMap(
+        entry.picks.map((pick) => pick.team.id),
+        await getPrisma().game.findMany({
+          where: {
+            eventId: event.id,
+            OR: [
+              { team1Id: { in: entry.picks.map((pick) => pick.team.id) } },
+              { team2Id: { in: entry.picks.map((pick) => pick.team.id) } },
+            ],
+          },
+          include: { team1: true, team2: true },
+        }),
+      )
+    : undefined;
+
   return (
     <PageShell>
       <SiteNav eventSlug={slug} />
@@ -154,7 +171,7 @@ export default async function EntryPage({
                 {
                   name: "BONUS",
                   label: "Designated bonus team",
-                  helper: "Any tier, no duplicate teams.",
+                  helper: "Multiplier: Favorites 1x · Contenders 1.3x · Underdogs 2x. No duplicate teams.",
                   bucket: "ANY",
                   value: pickBySlot.get("BONUS"),
                 },
@@ -207,7 +224,7 @@ export default async function EntryPage({
 
       {entry && (
         <Card style={{ marginTop: 24 }}>
-          <EntryScoreCard entry={entry} eventSlug={slug} />
+          <EntryScoreCard entry={entry} eventSlug={slug} nextGameByTeamId={nextGameByTeamId} timeZone={event.timeZone} />
         </Card>
       )}
 

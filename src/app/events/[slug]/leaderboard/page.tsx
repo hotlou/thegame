@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { auth } from "@/auth";
 import { Card, PageShell, Pill } from "@/components/ui";
 import { SiteNav } from "@/components/site-nav";
 import { AdRail, InlineTableAd } from "@/components/ad-slot";
+import { LiveStatus } from "@/components/live-status";
 import { getPrisma } from "@/lib/prisma";
 import { picksAreVisible } from "@/lib/events";
 
@@ -33,6 +35,7 @@ export async function generateMetadata({
 
 export default async function LeaderboardPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
+  const session = await auth();
   const event = await getPrisma().event.findUnique({
     where: { slug },
     include: {
@@ -49,6 +52,17 @@ export default async function LeaderboardPage({ params }: { params: Promise<{ sl
 
   const visible = picksAreVisible(event);
   const entries = [...event.entries].sort((a, b) => (b.score?.totalPoints ?? 0) - (a.score?.totalPoints ?? 0));
+  const myEntryId = session?.user?.id
+    ? entries.find((entry) => entry.userId === session.user!.id)?.id
+    : undefined;
+
+  const latestImport = await getPrisma().importSource.aggregate({
+    where: { eventId: event.id, isActive: true },
+    _max: { lastImportedAt: true },
+  });
+
+  const previousSnapshots = await safeFindSnapshots(event.id);
+  const previousRankByEntry = new Map(previousSnapshots.map((snap) => [snap.entryId, snap.rank]));
 
   return (
     <PageShell>
@@ -71,8 +85,9 @@ export default async function LeaderboardPage({ params }: { params: Promise<{ sl
       >
         <div>
           <h1 className="tg-h1">Leaderboard</h1>
-          <p className="tg-body tg-muted" style={{ marginTop: 8 }}>
-            {entries.length} {entries.length === 1 ? "entry" : "entries"}
+          <p className="tg-body tg-muted" style={{ marginTop: 8, display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center" }}>
+            <span>{entries.length} {entries.length === 1 ? "entry" : "entries"}</span>
+            <LiveStatus lastImportedAt={latestImport._max.lastImportedAt} />
           </p>
         </div>
         <Pill tone={visible ? "accent" : "default"}>
@@ -86,6 +101,7 @@ export default async function LeaderboardPage({ params }: { params: Promise<{ sl
             <thead>
               <tr>
                 <th>Rank</th>
+                <th></th>
                 <th>Entry</th>
                 <th>Team pts</th>
                 <th>Bonus pts</th>
@@ -95,9 +111,13 @@ export default async function LeaderboardPage({ params }: { params: Promise<{ sl
             </thead>
             <tbody>
               {entries.flatMap((entry, index) => {
+                const currentRank = index + 1;
+                const previousRank = previousRankByEntry.get(entry.id);
+                const isMe = myEntryId === entry.id;
                 const row = (
-                  <tr key={entry.id}>
-                    <td className="rank-cell">{index + 1}</td>
+                  <tr key={entry.id} className={isMe ? "tg-leaderboard-row tg-leaderboard-row--me" : "tg-leaderboard-row"}>
+                    <td className="rank-cell">{currentRank}</td>
+                    <td className="rank-cell" style={{ paddingLeft: 0 }}><RankDelta current={currentRank} previous={previousRank} /></td>
                     <td>
                       {visible ? (
                         <Link className="tg-inline-link leaderboard-entry-link" href={`/events/${slug}/entries/${entry.id}`}>
@@ -106,6 +126,7 @@ export default async function LeaderboardPage({ params }: { params: Promise<{ sl
                       ) : (
                         entry.displayName
                       )}
+                      {isMe && <span className="tg-you-tag">you</span>}
                     </td>
                     <td>{formatScore(entry.score?.teamPoints ?? 0)}</td>
                     <td>{formatScore(entry.score?.bonusQuestionPoints ?? 0)}</td>
@@ -126,11 +147,11 @@ export default async function LeaderboardPage({ params }: { params: Promise<{ sl
                 const hasMore = index < entries.length - 1;
                 if (!isFifth || !hasMore) return [row];
                 const adIndex = Math.floor((index + 1) / 5) - 1;
-                return [row, <InlineTableAd key={`ad-${index}`} index={adIndex} colSpan={6} />];
+                return [row, <InlineTableAd key={`ad-${index}`} index={adIndex} colSpan={7} />];
               })}
               {entries.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="tg-muted" style={{ textAlign: "center", padding: 24 }}>
+                  <td colSpan={7} className="tg-muted" style={{ textAlign: "center", padding: 24 }}>
                     No entries yet.
                   </td>
                 </tr>
@@ -147,6 +168,25 @@ export default async function LeaderboardPage({ params }: { params: Promise<{ sl
 
 function formatScore(score: number) {
   return Number.isInteger(score) ? String(score) : score.toFixed(1);
+}
+
+async function safeFindSnapshots(eventId: string) {
+  try {
+    return await getPrisma().entryScoreSnapshot.findMany({ where: { eventId } });
+  } catch (error) {
+    if (error instanceof Error && /relation .* does not exist/i.test(error.message)) {
+      return [];
+    }
+    throw error;
+  }
+}
+
+function RankDelta({ current, previous }: { current: number; previous: number | undefined }) {
+  if (previous == null) return <span className="tg-delta tg-delta--new">new</span>;
+  const change = previous - current;
+  if (change === 0) return <span className="tg-delta tg-delta--flat" aria-label="no change">—</span>;
+  if (change > 0) return <span className="tg-delta tg-delta--up" aria-label={`up ${change}`}>▲{change}</span>;
+  return <span className="tg-delta tg-delta--down" aria-label={`down ${-change}`}>▼{-change}</span>;
 }
 
 function formatPickTeam(team: { name: string; division: { gender: string } }) {

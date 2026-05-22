@@ -6,6 +6,7 @@ import { SiteNav } from "@/components/site-nav";
 import { AdRail, TextAd, textAdForIndex } from "@/components/ad-slot";
 import { getPrisma } from "@/lib/prisma";
 import { picksAreVisible } from "@/lib/events";
+import { buildNextGameMap } from "@/lib/next-game";
 
 export const dynamic = "force-dynamic";
 
@@ -35,7 +36,7 @@ export default async function PublicEntryPage({
   const { slug, entryId } = await params;
   const event = await getPrisma().event.findUnique({
     where: { slug },
-    select: { id: true, name: true, isLocked: true, picksVisibleAt: true },
+    select: { id: true, name: true, isLocked: true, picksVisibleAt: true, timeZone: true },
   });
   if (!event) notFound();
 
@@ -62,6 +63,13 @@ export default async function PublicEntryPage({
   });
   if (!entry) notFound();
 
+  const teamIds = entry.picks.map((pick) => pick.team.id);
+  const games = await getPrisma().game.findMany({
+    where: { eventId: event.id, OR: [{ team1Id: { in: teamIds } }, { team2Id: { in: teamIds } }] },
+    include: { team1: true, team2: true },
+  });
+  const nextGameByTeamId = buildNextGameMap(teamIds, games);
+
   return (
     <PageShell>
       <SiteNav eventSlug={slug} />
@@ -84,7 +92,7 @@ export default async function PublicEntryPage({
       <TextAd partner={textAdForIndex(adSeed(entry.id))} />
 
       <Card>
-        <EntryScoreCard entry={entry} eventSlug={slug} />
+        <EntryScoreCard entry={entry} eventSlug={slug} nextGameByTeamId={nextGameByTeamId} timeZone={event.timeZone} />
       </Card>
 
       <TextAd partner={textAdForIndex(adSeed(entry.id) + 1)} />

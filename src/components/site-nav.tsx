@@ -3,6 +3,7 @@ import Image from "next/image";
 import { auth } from "@/auth";
 import { getCurrentEvent, getEventBySlug } from "@/lib/events";
 import { NavLinks } from "./nav-links";
+import { MyEntryBar } from "./my-entry-bar";
 
 export async function SiteNav({ eventSlug }: { eventSlug?: string } = {}) {
   const [session, event] = await Promise.all([safeAuth(), eventSlug ? getEventBySlug(eventSlug) : getCurrentEvent()]);
@@ -47,6 +48,7 @@ export async function SiteNav({ eventSlug }: { eventSlug?: string } = {}) {
         isAdmin={session?.user?.role === "ADMIN"}
         userEmail={session?.user?.email ?? null}
       />
+      {event && <MyEntryBar eventSlug={event.slug} />}
     </>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { bucketName } from "@/lib/rules";
+import { bonusMultiplierForBucket, bucketName } from "@/lib/rules";
 
 type Team = {
   id: string;
@@ -107,7 +107,7 @@ export function TeamPicker({
                 </span>
                 <span className="tg-body-sm tg-muted" style={{ display: "block", marginTop: 2, textTransform: "none", letterSpacing: 0 }}>
                   {selectedTeam
-                    ? `${selectedTeam.seed}. ${selectedTeam.name} (${selectedTeam.division.gender === "MENS" ? "M" : "W"}, ${bucketName(selectedTeam.bucket)})`
+                    ? `${selectedTeam.seed}. ${selectedTeam.name} (${selectedTeam.division.gender === "MENS" ? "M" : "W"}, ${bucketName(selectedTeam.bucket)}${slot.bucket === "ANY" ? ` · ${bonusMultiplierForBucket(selectedTeam.bucket)}x bonus` : ""})`
                     : slot.helper}
                 </span>
               </span>
@@ -131,6 +131,7 @@ export function TeamPicker({
                   selectedTeamId={selected[slot.name] ?? ""}
                   selectedSlotByTeamId={selectedSlotByTeamId}
                   onChoose={(teamId) => choose(slot.name, teamId)}
+                  showMultiplier={slot.bucket === "ANY"}
                 />
                 <TeamColumn
                   title="Women"
@@ -139,6 +140,7 @@ export function TeamPicker({
                   selectedTeamId={selected[slot.name] ?? ""}
                   selectedSlotByTeamId={selectedSlotByTeamId}
                   onChoose={(teamId) => choose(slot.name, teamId)}
+                  showMultiplier={slot.bucket === "ANY"}
                 />
               </div>
             )}
@@ -157,6 +159,7 @@ function TeamColumn({
   selectedTeamId,
   selectedSlotByTeamId,
   onChoose,
+  showMultiplier = false,
 }: {
   title: string;
   teams: Team[];
@@ -164,6 +167,7 @@ function TeamColumn({
   selectedTeamId: string;
   selectedSlotByTeamId: Map<string, Slot>;
   onChoose: (teamId: string) => void;
+  showMultiplier?: boolean;
 }) {
   return (
     <div>
@@ -211,6 +215,18 @@ function TeamColumn({
                   {team.seed}.
                 </span>
                 {team.name}
+                {showMultiplier && (
+                  <span
+                    style={{
+                      marginLeft: 6,
+                      fontFamily: "var(--font-mono)",
+                      fontSize: 11,
+                      opacity: 0.85,
+                    }}
+                  >
+                    {bonusMultiplierForBucket(team.bucket)}x
+                  </span>
+                )}
               </button>
             </span>
           );

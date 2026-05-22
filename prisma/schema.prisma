@@ -291,3 +291,14 @@ model EntryScore {
   totalPoints         Float    @default(0)
   updatedAt           DateTime @updatedAt
 }
+
+model EntryScoreSnapshot {
+  id          String   @id @default(cuid())
+  entryId     String   @unique
+  eventId     String
+  rank        Int
+  totalPoints Float    @default(0)
+  takenAt     DateTime @default(now())
+
+  @@index([eventId])
+}
