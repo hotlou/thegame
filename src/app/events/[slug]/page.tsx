@@ -206,12 +206,15 @@ export default async function EventPage({
                           <th>Record</th>
                           <th>Pool</th>
                           <th>Bracket</th>
+                          <th>Picked</th>
                           <th>Pts</th>
                         </tr>
                       </thead>
                       <tbody>
                         {[...teams].sort(compareResultTeams).flatMap((team, teamIndex, sortedTeams) => {
                           const score = team.scores[0] ?? blankTeamScore();
+                          const picked = pickCountByTeam.get(team.id) ?? 0;
+                          const pct = visible && totalEntries > 0 ? Math.round((picked / totalEntries) * 100) : null;
                           const row = (
                             <tr key={team.id}>
                               <td className="rank-cell">{team.seed}</td>
@@ -226,6 +229,9 @@ export default async function EventPage({
                                 {score.poolWinner ? " W" : ""}
                               </td>
                               <td className="tg-muted">{bracketSummary(score)}</td>
+                              <td className="tg-muted" title={pct != null ? `Picked by ${picked} of ${totalEntries} entries` : "Hidden until lock"}>
+                                {pct != null ? `${pct}%` : "—"}
+                              </td>
                               <td className="tg-strong">{formatScore(score.basePoints)}</td>
                             </tr>
                           );
@@ -233,11 +239,11 @@ export default async function EventPage({
                           const hasMore = teamIndex < sortedTeams.length - 1;
                           if (!isFifth || !hasMore) return [row];
                           const adIndex = Math.floor((teamIndex + 1) / 5) - 1;
-                          return [row, <InlineTableAd key={`ad-${teamIndex}`} index={adIndex} colSpan={6} />];
+                          return [row, <InlineTableAd key={`ad-${teamIndex}`} index={adIndex} colSpan={7} />];
                         })}
                         {teams.length === 0 && (
                           <tr>
-                            <td colSpan={6} className="tg-muted" style={{ textAlign: "center", padding: 18 }}>
+                            <td colSpan={7} className="tg-muted" style={{ textAlign: "center", padding: 18 }}>
                               No teams imported yet.
                             </td>
                           </tr>
