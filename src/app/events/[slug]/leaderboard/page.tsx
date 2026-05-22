@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Card, PageShell, Pill } from "@/components/ui";
 import { SiteNav } from "@/components/site-nav";
-import { AdRail } from "@/components/ad-slot";
+import { AdRail, InlineTableAd } from "@/components/ad-slot";
 import { getPrisma } from "@/lib/prisma";
 import { picksAreVisible } from "@/lib/events";
 
@@ -94,33 +94,40 @@ export default async function LeaderboardPage({ params }: { params: Promise<{ sl
               </tr>
             </thead>
             <tbody>
-              {entries.map((entry, index) => (
-                <tr key={entry.id}>
-                  <td className="rank-cell">{index + 1}</td>
-                  <td>
-                    {visible ? (
-                      <Link className="tg-inline-link leaderboard-entry-link" href={`/events/${slug}/entries/${entry.id}`}>
-                        {entry.displayName}
-                      </Link>
-                    ) : (
-                      entry.displayName
-                    )}
-                  </td>
-                  <td>{formatScore(entry.score?.teamPoints ?? 0)}</td>
-                  <td>{formatScore(entry.score?.bonusQuestionPoints ?? 0)}</td>
-                  <td className="tg-strong">{formatScore(entry.score?.totalPoints ?? 0)}</td>
-                  <td className="tg-muted">
-                    {visible
-                      ? entry.picks
-                          .map(
-                            (pick) =>
-                              `${pick.slot === "BONUS" ? "Bonus: " : ""}${formatPickTeam(pick.team)}`,
-                          )
-                          .join(", ")
-                      : "Hidden until lock"}
-                  </td>
-                </tr>
-              ))}
+              {entries.flatMap((entry, index) => {
+                const row = (
+                  <tr key={entry.id}>
+                    <td className="rank-cell">{index + 1}</td>
+                    <td>
+                      {visible ? (
+                        <Link className="tg-inline-link leaderboard-entry-link" href={`/events/${slug}/entries/${entry.id}`}>
+                          {entry.displayName}
+                        </Link>
+                      ) : (
+                        entry.displayName
+                      )}
+                    </td>
+                    <td>{formatScore(entry.score?.teamPoints ?? 0)}</td>
+                    <td>{formatScore(entry.score?.bonusQuestionPoints ?? 0)}</td>
+                    <td className="tg-strong">{formatScore(entry.score?.totalPoints ?? 0)}</td>
+                    <td className="tg-muted">
+                      {visible
+                        ? entry.picks
+                            .map(
+                              (pick) =>
+                                `${pick.slot === "BONUS" ? "Bonus: " : ""}${formatPickTeam(pick.team)}`,
+                            )
+                            .join(", ")
+                        : "Hidden until lock"}
+                    </td>
+                  </tr>
+                );
+                const isFifth = (index + 1) % 5 === 0;
+                const hasMore = index < entries.length - 1;
+                if (!isFifth || !hasMore) return [row];
+                const adIndex = Math.floor((index + 1) / 5) - 1;
+                return [row, <InlineTableAd key={`ad-${index}`} index={adIndex} colSpan={6} />];
+              })}
               {entries.length === 0 && (
                 <tr>
                   <td colSpan={6} className="tg-muted" style={{ textAlign: "center", padding: 24 }}>

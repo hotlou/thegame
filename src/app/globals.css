@@ -809,6 +809,17 @@ button {
   color: var(--secondary);
   border-color: var(--secondary);
 }
+.tg-ad-row {
+  background: transparent !important;
+}
+.tg-ad-row__cell {
+  padding: 4px 12px !important;
+}
+.tg-ad-row__cell .tg-ad-text {
+  border: 0;
+  margin: 0;
+  padding: 6px 0;
+}
 
 /* ---- Ad slots ---- */
 .tg-ad {

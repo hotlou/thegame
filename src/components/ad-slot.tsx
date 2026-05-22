@@ -98,28 +98,43 @@ export function AdSlot({ partner }: { partner: Partner }) {
   );
 }
 
-const TEXT_AD_COPY: Record<Partner, { brand: string; line: string; cta: string; href: string }> = {
+export type TextPartner = Partner | "ultiworld";
+
+const TEXT_AD_COPY: Record<TextPartner, { brand: string; line: string; cta: string; href: string }> = {
   combat: {
     brand: "Combat Candy",
-    line: "Fuel for the deep cut — sour-sweet chews engineered for the second half.",
+    line: "50% off your first creatine gummies order with code THEGAME50 — D-I Nationals weekend only.",
     cta: "Shop",
     href: PARTNERS.combat.href,
   },
   unbench: {
     brand: "Unbenchable",
-    line: "Where UFA fantasy ultimate and card games collide. Draft, trade, win bragging rights.",
+    line: "Free UFA fantasy frisbee. Win weekly prizes.",
     cta: "Play",
     href: PARTNERS.unbench.href,
   },
   almanac: {
     brand: "UFA Almanac",
-    line: "Every UFA stat, every season. Box scores, ratings, and a deep historical archive.",
+    line: "Every UFA stat, game, and record.",
     cta: "Browse",
     href: PARTNERS.almanac.href,
   },
+  ultiworld: {
+    brand: "Ultiworld",
+    line: "Disc sports coverage and D-I College Nationals reporting.",
+    cta: "Read",
+    href: "https://ultiworld.com",
+  },
 };
 
-export function TextAd({ partner }: { partner: Partner }) {
+export const TEXT_AD_ROTATION: readonly TextPartner[] = ["combat", "unbench", "almanac", "ultiworld"];
+
+export function textAdForIndex(index: number): TextPartner {
+  const len = TEXT_AD_ROTATION.length;
+  return TEXT_AD_ROTATION[((index % len) + len) % len];
+}
+
+export function TextAd({ partner }: { partner: TextPartner }) {
   const copy = TEXT_AD_COPY[partner];
   return (
     <a className="tg-ad-text" href={copy.href} target="_blank" rel="noopener sponsored">
@@ -129,6 +144,16 @@ export function TextAd({ partner }: { partner: Partner }) {
       </span>
       <span className="tg-ad-text__cta">{copy.cta} &rarr;</span>
     </a>
+  );
+}
+
+export function InlineTableAd({ index, colSpan }: { index: number; colSpan: number }) {
+  return (
+    <tr className="tg-ad-row">
+      <td colSpan={colSpan} className="tg-ad-row__cell">
+        <TextAd partner={textAdForIndex(index)} />
+      </td>
+    </tr>
   );
 }
 

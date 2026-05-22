@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Card, PageShell, Pill } from "@/components/ui";
 import { EntryScoreCard } from "@/components/entry-score-card";
 import { SiteNav } from "@/components/site-nav";
-import { AdRail } from "@/components/ad-slot";
+import { AdRail, TextAd, textAdForIndex } from "@/components/ad-slot";
 import { getPrisma } from "@/lib/prisma";
 import { picksAreVisible } from "@/lib/events";
 
@@ -81,11 +81,23 @@ export default async function PublicEntryPage({
         <Pill tone="accent">Picks visible</Pill>
       </div>
 
+      <TextAd partner={textAdForIndex(adSeed(entry.id))} />
+
       <Card>
         <EntryScoreCard entry={entry} eventSlug={slug} />
       </Card>
 
+      <TextAd partner={textAdForIndex(adSeed(entry.id) + 1)} />
+
       <AdRail />
     </PageShell>
   );
+}
+
+function adSeed(entryId: string) {
+  let hash = 0;
+  for (let i = 0; i < entryId.length; i++) {
+    hash = (hash * 31 + entryId.charCodeAt(i)) | 0;
+  }
+  return Math.abs(hash);
 }

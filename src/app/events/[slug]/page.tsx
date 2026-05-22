@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Card, ButtonLink, PageShell, Pill } from "@/components/ui";
 import { SiteNav } from "@/components/site-nav";
-import { AdRail, TextAd } from "@/components/ad-slot";
+import { AdRail, InlineTableAd, TextAd } from "@/components/ad-slot";
 import { getPrisma } from "@/lib/prisma";
 import { entryIsLocked, picksAreVisible } from "@/lib/events";
 import { bucketLabel, bucketName } from "@/lib/rules";
@@ -174,9 +174,9 @@ export default async function EventPage({
                         </tr>
                       </thead>
                       <tbody>
-                        {[...teams].sort(compareResultTeams).map((team) => {
+                        {[...teams].sort(compareResultTeams).flatMap((team, teamIndex, sortedTeams) => {
                           const score = team.scores[0] ?? blankTeamScore();
-                          return (
+                          const row = (
                             <tr key={team.id}>
                               <td className="rank-cell">{team.seed}</td>
                               <td>
@@ -193,6 +193,11 @@ export default async function EventPage({
                               <td className="tg-strong">{formatScore(score.basePoints)}</td>
                             </tr>
                           );
+                          const isFifth = (teamIndex + 1) % 5 === 0;
+                          const hasMore = teamIndex < sortedTeams.length - 1;
+                          if (!isFifth || !hasMore) return [row];
+                          const adIndex = Math.floor((teamIndex + 1) / 5) - 1;
+                          return [row, <InlineTableAd key={`ad-${teamIndex}`} index={adIndex} colSpan={6} />];
                         })}
                         {teams.length === 0 && (
                           <tr>
