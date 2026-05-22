@@ -110,11 +110,24 @@ export function calculateTeamScores(teams: ScoringTeam[], games: ScoringGame[]) 
 
   for (const poolKey of poolKeys) {
     const [divisionId, pool] = poolKey.split(":");
-    const poolTeams = teams.filter(
-      (team) => team.divisionId === divisionId && team.pool === pool && team.poolRank == null,
+    const allPoolTeams = teams.filter(
+      (team) => team.divisionId === divisionId && team.pool === pool,
     );
-    const maxWins = Math.max(...poolTeams.map((team) => scores.get(team.id)?.poolWins ?? 0));
-    const winners = poolTeams.filter((team) => (scores.get(team.id)?.poolWins ?? 0) === maxWins);
+    const autoRankTeams = allPoolTeams.filter((team) => team.poolRank == null);
+
+    const expectedGameCount = (allPoolTeams.length * (allPoolTeams.length - 1)) / 2;
+    const completedGameCount = games.filter(
+      (game) =>
+        game.stage === "POOL" &&
+        game.divisionId === divisionId &&
+        game.pool === pool &&
+        game.championshipPath &&
+        game.status === "FINAL",
+    ).length;
+    if (expectedGameCount === 0 || completedGameCount < expectedGameCount) continue;
+
+    const maxWins = Math.max(...autoRankTeams.map((team) => scores.get(team.id)?.poolWins ?? 0));
+    const winners = autoRankTeams.filter((team) => (scores.get(team.id)?.poolWins ?? 0) === maxWins);
     if (winners.length === 1 && maxWins > 0) {
       scores.get(winners[0].id)!.poolWinner = true;
     }
