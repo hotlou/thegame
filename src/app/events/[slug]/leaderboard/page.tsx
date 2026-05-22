@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { auth } from "@/auth";
 import { Card, PageShell, Pill } from "@/components/ui";
 import { SiteNav } from "@/components/site-nav";
-import { AdRail, InlineTableAd } from "@/components/ad-slot";
+import { AdRail, InlineTableAd, TextAd, textAdForIndex } from "@/components/ad-slot";
 import { LiveStatus } from "@/components/live-status";
 import { getPrisma } from "@/lib/prisma";
 import { picksAreVisible } from "@/lib/events";
@@ -96,29 +96,80 @@ export default async function LeaderboardPage({ params }: { params: Promise<{ sl
       </div>
 
       <Card>
-        <div style={{ overflowX: "auto" }}>
-          <table className="tg-table">
-            <thead>
-              <tr>
-                <th>Rank</th>
-                <th></th>
-                <th>Entry</th>
-                <th>Team pts</th>
-                <th>Bonus pts</th>
-                <th>Total</th>
-                <th>Picks</th>
-              </tr>
-            </thead>
-            <tbody>
+        {entries.length === 0 ? (
+          <p className="tg-muted" style={{ textAlign: "center", padding: 24 }}>No entries yet.</p>
+        ) : (
+          <>
+            <div className="tg-leaderboard__desktop" style={{ overflowX: "auto" }}>
+              <table className="tg-table">
+                <thead>
+                  <tr>
+                    <th>Rank</th>
+                    <th></th>
+                    <th>Entry</th>
+                    <th>Team pts</th>
+                    <th>Bonus pts</th>
+                    <th>Total</th>
+                    <th>Picks</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {entries.flatMap((entry, index) => {
+                    const currentRank = index + 1;
+                    const previousRank = previousRankByEntry.get(entry.id);
+                    const isMe = myEntryId === entry.id;
+                    const row = (
+                      <tr key={entry.id} className={isMe ? "tg-leaderboard-row tg-leaderboard-row--me" : "tg-leaderboard-row"}>
+                        <td className="rank-cell">{currentRank}</td>
+                        <td className="rank-cell" style={{ paddingLeft: 0 }}><RankDelta current={currentRank} previous={previousRank} /></td>
+                        <td>
+                          {visible ? (
+                            <Link className="tg-inline-link leaderboard-entry-link" href={`/events/${slug}/entries/${entry.id}`}>
+                              {entry.displayName}
+                            </Link>
+                          ) : (
+                            entry.displayName
+                          )}
+                          {isMe && <span className="tg-you-tag">you</span>}
+                        </td>
+                        <td>{formatScore(entry.score?.teamPoints ?? 0)}</td>
+                        <td>{formatScore(entry.score?.bonusQuestionPoints ?? 0)}</td>
+                        <td className="tg-strong">{formatScore(entry.score?.totalPoints ?? 0)}</td>
+                        <td className="tg-muted">
+                          {visible
+                            ? entry.picks
+                                .map(
+                                  (pick) =>
+                                    `${pick.slot === "BONUS" ? "Bonus: " : ""}${formatPickTeam(pick.team)}`,
+                                )
+                                .join(", ")
+                            : "Hidden until lock"}
+                        </td>
+                      </tr>
+                    );
+                    const isFifth = (index + 1) % 5 === 0;
+                    const hasMore = index < entries.length - 1;
+                    if (!isFifth || !hasMore) return [row];
+                    const adIndex = Math.floor((index + 1) / 5) - 1;
+                    return [row, <InlineTableAd key={`ad-${index}`} index={adIndex} colSpan={7} />];
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            <ul className="tg-leaderboard__mobile">
               {entries.flatMap((entry, index) => {
                 const currentRank = index + 1;
                 const previousRank = previousRankByEntry.get(entry.id);
                 const isMe = myEntryId === entry.id;
-                const row = (
-                  <tr key={entry.id} className={isMe ? "tg-leaderboard-row tg-leaderboard-row--me" : "tg-leaderboard-row"}>
-                    <td className="rank-cell">{currentRank}</td>
-                    <td className="rank-cell" style={{ paddingLeft: 0 }}><RankDelta current={currentRank} previous={previousRank} /></td>
-                    <td>
+                const items = [
+                  <li key={entry.id} className={isMe ? "tg-leaderboard-card tg-leaderboard-card--me" : "tg-leaderboard-card"}>
+                    <div className="tg-leaderboard-card__top">
+                      <span className="tg-leaderboard-card__rank">#{currentRank}</span>
+                      <RankDelta current={currentRank} previous={previousRank} />
+                      <span className="tg-leaderboard-card__total">{formatScore(entry.score?.totalPoints ?? 0)}<span className="tg-leaderboard-card__total-label"> pts</span></span>
+                    </div>
+                    <div className="tg-leaderboard-card__name">
                       {visible ? (
                         <Link className="tg-inline-link leaderboard-entry-link" href={`/events/${slug}/entries/${entry.id}`}>
                           {entry.displayName}
@@ -127,38 +178,37 @@ export default async function LeaderboardPage({ params }: { params: Promise<{ sl
                         entry.displayName
                       )}
                       {isMe && <span className="tg-you-tag">you</span>}
-                    </td>
-                    <td>{formatScore(entry.score?.teamPoints ?? 0)}</td>
-                    <td>{formatScore(entry.score?.bonusQuestionPoints ?? 0)}</td>
-                    <td className="tg-strong">{formatScore(entry.score?.totalPoints ?? 0)}</td>
-                    <td className="tg-muted">
+                    </div>
+                    <div className="tg-leaderboard-card__breakdown">
+                      Team {formatScore(entry.score?.teamPoints ?? 0)} · Bonus {formatScore(entry.score?.bonusQuestionPoints ?? 0)}
+                    </div>
+                    <div className="tg-leaderboard-card__picks">
                       {visible
                         ? entry.picks
                             .map(
                               (pick) =>
-                                `${pick.slot === "BONUS" ? "Bonus: " : ""}${formatPickTeam(pick.team)}`,
+                                `${pick.slot === "BONUS" ? "★ " : ""}${formatPickTeam(pick.team)}`,
                             )
-                            .join(", ")
-                        : "Hidden until lock"}
-                    </td>
-                  </tr>
-                );
+                            .join(" · ")
+                        : "Picks hidden until lock"}
+                    </div>
+                  </li>,
+                ];
                 const isFifth = (index + 1) % 5 === 0;
                 const hasMore = index < entries.length - 1;
-                if (!isFifth || !hasMore) return [row];
-                const adIndex = Math.floor((index + 1) / 5) - 1;
-                return [row, <InlineTableAd key={`ad-${index}`} index={adIndex} colSpan={7} />];
+                if (isFifth && hasMore) {
+                  const adIndex = Math.floor((index + 1) / 5) - 1;
+                  items.push(
+                    <li key={`ad-${index}`} className="tg-leaderboard-card-ad">
+                      <InlineMobileAd index={adIndex} />
+                    </li>,
+                  );
+                }
+                return items;
               })}
-              {entries.length === 0 && (
-                <tr>
-                  <td colSpan={7} className="tg-muted" style={{ textAlign: "center", padding: 24 }}>
-                    No entries yet.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
+            </ul>
+          </>
+        )}
       </Card>
 
       <AdRail />
@@ -168,6 +218,10 @@ export default async function LeaderboardPage({ params }: { params: Promise<{ sl
 
 function formatScore(score: number) {
   return Number.isInteger(score) ? String(score) : score.toFixed(1);
+}
+
+function InlineMobileAd({ index }: { index: number }) {
+  return <TextAd partner={textAdForIndex(index)} />;
 }
 
 async function safeFindSnapshots(eventId: string) {

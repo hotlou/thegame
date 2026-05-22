@@ -897,6 +897,89 @@ button {
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
+
+/* ---- Leaderboard mobile cards ---- */
+.tg-leaderboard__mobile {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: none;
+}
+@media (max-width: 720px) {
+  .tg-leaderboard__desktop { display: none; }
+  .tg-leaderboard__mobile { display: block; }
+}
+.tg-leaderboard-card {
+  border-bottom: 1px solid var(--line);
+  padding: 14px 4px;
+  display: grid;
+  gap: 6px;
+}
+.tg-leaderboard-card:first-child { padding-top: 6px; }
+.tg-leaderboard-card:last-child { border-bottom: 0; }
+.tg-leaderboard-card--me {
+  background: rgba(255, 217, 102, 0.32);
+  margin: 0 -10px;
+  padding-left: 14px;
+  padding-right: 14px;
+  border-radius: 4px;
+  border-bottom-color: rgba(255, 217, 102, 0.6);
+}
+.tg-leaderboard-card__top {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.tg-leaderboard-card__rank {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--foreground);
+  min-width: 36px;
+}
+.tg-leaderboard-card__total {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 20px;
+  color: var(--foreground);
+}
+.tg-leaderboard-card__total-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+  margin-left: 2px;
+}
+.tg-leaderboard-card__name {
+  font-weight: 700;
+  font-size: 17px;
+}
+.tg-leaderboard-card__name .tg-inline-link {
+  color: var(--accent-ink);
+}
+.tg-leaderboard-card__breakdown {
+  font-size: 11px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  letter-spacing: 0.02em;
+}
+.tg-leaderboard-card__picks {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.tg-leaderboard-card-ad {
+  list-style: none;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--line);
+}
+.tg-leaderboard-card-ad .tg-ad-text {
+  margin: 0;
+  border: 0;
+  padding: 4px 0;
+  font-size: 12px;
+}
 .tg-next-game {
   font-size: 12px;
   margin-top: 4px;

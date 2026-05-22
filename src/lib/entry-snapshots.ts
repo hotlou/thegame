@@ -1,6 +1,6 @@
 import { getPrisma } from "@/lib/prisma";
 
-const SNAPSHOT_STALE_AFTER_MIN = 50;
+const SNAPSHOT_STALE_AFTER_MIN = 12 * 60; // 12 hours; deltas read as "movement since earlier today"
 
 export async function snapshotEntryRanksIfStale(eventId: string) {
   const prisma = getPrisma();
