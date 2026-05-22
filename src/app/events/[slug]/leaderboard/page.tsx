@@ -174,11 +174,16 @@ async function safeFindSnapshots(eventId: string) {
   try {
     return await getPrisma().entryScoreSnapshot.findMany({ where: { eventId } });
   } catch (error) {
-    if (error instanceof Error && /relation .* does not exist/i.test(error.message)) {
-      return [];
-    }
+    if (isMissingSnapshotTable(error)) return [];
     throw error;
   }
+}
+
+function isMissingSnapshotTable(error: unknown): boolean {
+  if (!error || typeof error !== "object") return false;
+  const maybe = error as { code?: string; message?: string };
+  if (maybe.code === "P2021") return true;
+  return typeof maybe.message === "string" && /entryscoresnapshot.* does not exist/i.test(maybe.message);
 }
 
 function RankDelta({ current, previous }: { current: number; previous: number | undefined }) {
