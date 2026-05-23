@@ -980,6 +980,129 @@ button {
   padding: 4px 0;
   font-size: 12px;
 }
+
+/* ---- Event results: mobile cards ---- */
+.tg-results__mobile {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: none;
+}
+@media (max-width: 720px) {
+  .tg-results__desktop { display: none; }
+  .tg-results__mobile { display: block; }
+}
+.tg-result-card {
+  border-bottom: 1px solid var(--line);
+  padding: 12px 4px;
+  display: grid;
+  gap: 4px;
+}
+.tg-result-card:first-child { padding-top: 4px; }
+.tg-result-card:last-child { border-bottom: 0; }
+.tg-result-card__top {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.tg-result-card__seed {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--muted);
+  min-width: 34px;
+}
+.tg-result-card__name {
+  font-weight: 700;
+  font-size: 16px;
+  flex: 1;
+}
+.tg-result-card__pts {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--foreground);
+}
+.tg-result-card__pts-label {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+}
+.tg-result-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.tg-result-card-ad {
+  list-style: none;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--line);
+}
+.tg-result-card-ad .tg-ad-text {
+  margin: 0;
+  border: 0;
+  padding: 4px 0;
+  font-size: 12px;
+}
+
+/* ---- Entry score card: mobile pick cards ---- */
+.tg-entry-score__mobile {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: none;
+}
+@media (max-width: 720px) {
+  .tg-entry-score__desktop { display: none; }
+  .tg-entry-score__mobile { display: block; }
+}
+.tg-pick-card {
+  border-bottom: 1px solid var(--line);
+  padding: 14px 4px;
+  display: grid;
+  gap: 4px;
+}
+.tg-pick-card:first-child { padding-top: 4px; }
+.tg-pick-card:last-child { border-bottom: 0; }
+.tg-pick-card__top {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.tg-pick-card__slot {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--secondary);
+}
+.tg-pick-card__total {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 18px;
+}
+.tg-pick-card__mult {
+  font-size: 12px;
+  color: var(--muted);
+}
+.tg-pick-card__team {
+  font-size: 16px;
+  font-weight: 700;
+}
+.tg-pick-card__meta {
+  font-size: 11px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  letter-spacing: 0.02em;
+}
+.tg-pick-card__path {
+  font-size: 12px;
+  color: var(--muted);
+}
 .tg-next-game {
   font-size: 12px;
   margin-top: 4px;

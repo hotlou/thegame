@@ -95,7 +95,7 @@ export function EntryScoreCard({
         <ScoreRule label="Final win" value={pointsByStage.FINAL} />
       </div>
 
-      <div style={{ overflowX: "auto" }}>
+      <div className="tg-entry-score__desktop" style={{ overflowX: "auto" }}>
         <table className="tg-table entry-score__table">
           <thead>
             <tr>
@@ -142,6 +142,44 @@ export function EntryScoreCard({
           </tbody>
         </table>
       </div>
+
+      <ul className="tg-entry-score__mobile">
+        {picks.map((pick) => {
+          const score = pick.team.scores[0] ?? blankScore();
+          const multiplier = pick.kind === "BONUS" ? bonusMultiplierForBucket(pick.team.bucket) : 1;
+          const total = score.basePoints * multiplier;
+          const nextGame = nextGameByTeamId?.get(pick.team.id);
+          return (
+            <li key={pick.id} className="tg-pick-card">
+              <div className="tg-pick-card__top">
+                <span className="tg-pick-card__slot">{pickLabel(pick.slot, pick.kind)}</span>
+                <span className="tg-pick-card__total">
+                  {formatScore(total)}
+                  {multiplier !== 1 && <span className="tg-pick-card__mult"> ({multiplier}×)</span>}
+                </span>
+              </div>
+              <div className="tg-pick-card__team">
+                {showTeamLinks ? (
+                  <Link className="tg-inline-link" href={`/events/${eventSlug}?team=${pick.team.id}#team-journey`}>
+                    {formatTeam(pick.team)}
+                  </Link>
+                ) : (
+                  formatTeam(pick.team)
+                )}
+              </div>
+              <div className="tg-pick-card__meta">
+                Seed {pick.team.seed} · {bucketLabel(pick.team.bucket)}
+              </div>
+              <div className="tg-pick-card__path">{pathSummary(score)}</div>
+              {nextGame && (
+                <div className="tg-next-game" style={{ marginTop: 4 }}>
+                  {formatNextGame(nextGame, timeZone)}
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
 
       {entry.bonusAnswers.length > 0 && (
         <div className="bonus-breakdown">

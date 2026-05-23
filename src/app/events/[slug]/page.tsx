@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { auth } from "@/auth";
 import { Card, ButtonLink, PageShell, Pill } from "@/components/ui";
 import { SiteNav } from "@/components/site-nav";
-import { AdRail, InlineTableAd, TextAd } from "@/components/ad-slot";
+import { AdRail, InlineTableAd, TextAd, textAdForIndex } from "@/components/ad-slot";
 import { LiveStatus } from "@/components/live-status";
 import { getPrisma } from "@/lib/prisma";
 import { entryIsLocked, picksAreVisible } from "@/lib/events";
@@ -197,7 +197,7 @@ export default async function EventPage({
                       </span>
                     )}
                   </div>
-                  <div style={{ overflowX: "auto" }}>
+                  <div className="tg-results__desktop" style={{ overflowX: "auto" }}>
                     <table className="tg-table results-table">
                       <thead>
                         <tr>
@@ -251,6 +251,47 @@ export default async function EventPage({
                       </tbody>
                     </table>
                   </div>
+
+                  <ul className="tg-results__mobile">
+                    {[...teams].sort(compareResultTeams).flatMap((team, teamIndex, sortedTeams) => {
+                      const score = team.scores[0] ?? blankTeamScore();
+                      const picked = pickCountByTeam.get(team.id) ?? 0;
+                      const pct = visible && totalEntries > 0 ? Math.round((picked / totalEntries) * 100) : null;
+                      const items = [
+                        <li key={team.id} className="tg-result-card">
+                          <div className="tg-result-card__top">
+                            <span className="tg-result-card__seed">#{team.seed}</span>
+                            <Link className="tg-result-card__name tg-inline-link" href={`/events/${event.slug}?team=${team.id}#team-journey`}>
+                              {team.name}
+                            </Link>
+                            <span className="tg-result-card__pts">{formatScore(score.basePoints)}<span className="tg-result-card__pts-label"> pts</span></span>
+                          </div>
+                          <div className="tg-result-card__meta">
+                            <span>{teamRecord(team.id, games)} record</span>
+                            <span>{score.poolWins}-{poolLosses(team.id, games)} pool{score.poolWinner ? " · W" : ""}</span>
+                            <span>{bracketSummary(score)}</span>
+                            {pct != null && <span>Picked {pct}%</span>}
+                          </div>
+                        </li>,
+                      ];
+                      const isFifth = (teamIndex + 1) % 5 === 0;
+                      const hasMore = teamIndex < sortedTeams.length - 1;
+                      if (isFifth && hasMore) {
+                        const adIndex = Math.floor((teamIndex + 1) / 5) - 1;
+                        items.push(
+                          <li key={`ad-${teamIndex}`} className="tg-result-card-ad">
+                            <TextAd partner={textAdForIndex(adIndex)} />
+                          </li>,
+                        );
+                      }
+                      return items;
+                    })}
+                    {teams.length === 0 && (
+                      <li className="tg-muted" style={{ textAlign: "center", padding: 18 }}>
+                        No teams imported yet.
+                      </li>
+                    )}
+                  </ul>
                 </Card>
               );
             })}
