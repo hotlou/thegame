@@ -70,13 +70,22 @@ export default async function BonusPage({ searchParams }: { searchParams: Promis
                 key={question.id}
                 style={{ borderBottom: "1px solid var(--line)", paddingBottom: 16 }}
               >
-                <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
+                <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, marginBottom: 12 }}>
                   <h2 className="tg-h4" style={{ textTransform: "none", letterSpacing: 0 }}>
                     {question.prompt}
                   </h2>
                   <span className={question.isActive ? "tg-pill tg-pill--accent" : "tg-pill tg-pill--red"}>
                     {question.isActive ? "Visible" : "Hidden"}
                   </span>
+                  {question.options.some((option) => option.isCorrect) ? (
+                    question.isActive ? (
+                      <span className="tg-pill tg-pill--accent">Scoring</span>
+                    ) : (
+                      <span className="tg-pill tg-pill--red">Hidden props score 0</span>
+                    )
+                  ) : (
+                    <span className="tg-pill tg-pill--red">No correct answer — scores 0</span>
+                  )}
                 </div>
 
                 <form action={updateBonusQuestionAction} style={{ display: "grid", gap: 10 }}>
@@ -113,6 +122,9 @@ export default async function BonusPage({ searchParams }: { searchParams: Promis
                   </div>
                 </form>
 
+                <p className="tg-body-sm tg-muted" style={{ marginTop: 12 }}>
+                  Click the correct answer below to score this prop. Entry scores recalculate automatically.
+                </p>
                 <div style={{ marginTop: 8, display: "flex", flexWrap: "wrap", gap: 6 }}>
                   {question.options.map((option) => (
                     <form key={option.id} action={setCorrectBonusOptionAction}>

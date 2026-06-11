@@ -11,6 +11,7 @@ const links: Array<[string, string]> = [
   ["/admin/games", "Results"],
   ["/admin/bonus", "Bonus"],
   ["/admin/entries", "Entries"],
+  ["/admin/stats", "Stats"],
   ["/admin/exports", "Exports"],
 ];
 
