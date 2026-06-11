@@ -727,6 +727,23 @@ export async function setCorrectBonusOptionAction(formData: FormData) {
   revalidateBonusAdmin(eventId, event?.slug);
 }
 
+export async function recalculateScoresAction(formData: FormData) {
+  await requireAdmin();
+  const eventId = String(formData.get("eventId") ?? "");
+  if (!eventId) throw new Error("Missing event id.");
+  const event = await getPrisma().event.findUniqueOrThrow({
+    where: { id: eventId },
+    select: { slug: true },
+  });
+
+  await recalculateEventScores(eventId);
+  revalidatePath("/admin");
+  revalidatePath("/admin/stats");
+  revalidatePath("/admin/entries");
+  revalidatePath(`/events/${event.slug}`);
+  revalidatePath(`/events/${event.slug}/leaderboard`);
+}
+
 function parseBonusOptions(value: string) {
   return value
     .split("\n")

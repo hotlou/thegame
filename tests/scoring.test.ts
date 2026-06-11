@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calculateEntryTeamPoints, calculateTeamScores } from "@/lib/scoring";
+import { analyzePools, calculateEntryTeamPoints, calculateTeamScores } from "@/lib/scoring";
 
 const teams = [
   { id: "a", name: "A", bucket: 1, divisionId: "men", pool: "A", poolRank: 1 },
@@ -120,6 +120,144 @@ describe("scoring", () => {
     expect(q1.poolWins).toBe(2);
     expect(q1.poolWinner).toBe(true);
     expect(q1.basePoints).toBe(30);
+  });
+
+  it("breaks a two-way pool tie on head-to-head", () => {
+    const poolTeams = [
+      { id: "r1", name: "R1", bucket: 1, divisionId: "men", pool: "R", poolRank: null },
+      { id: "r2", name: "R2", bucket: 2, divisionId: "men", pool: "R", poolRank: null },
+      { id: "r3", name: "R3", bucket: 2, divisionId: "men", pool: "R", poolRank: null },
+      { id: "r4", name: "R4", bucket: 3, divisionId: "men", pool: "R", poolRank: null },
+    ];
+    const final = (id: string, team1Id: string, team2Id: string, s1: number, s2: number) => ({
+      id,
+      stage: "POOL" as const,
+      divisionId: "men",
+      pool: "R",
+      championshipPath: true,
+      team1Id,
+      team2Id,
+      team1Score: s1,
+      team2Score: s2,
+      status: "FINAL" as const,
+    });
+    // r1 and r2 both finish 2-1; r2 beat r1 head-to-head.
+    const games = [
+      final("rg1", "r1", "r2", 10, 15),
+      final("rg2", "r1", "r3", 15, 8),
+      final("rg3", "r1", "r4", 15, 5),
+      final("rg4", "r2", "r3", 11, 15),
+      final("rg5", "r2", "r4", 15, 9),
+      final("rg6", "r3", "r4", 10, 15),
+    ];
+
+    const scores = calculateTeamScores(poolTeams, games);
+    expect(scores.find((score) => score.teamId === "r2")!.poolWinner).toBe(true);
+    expect(scores.find((score) => score.teamId === "r1")!.poolWinner).toBe(false);
+
+    const [report] = analyzePools(poolTeams, games);
+    expect(report.winnerTeamId).toBe("r2");
+    expect(report.method).toBe("HEAD_TO_HEAD");
+  });
+
+  it("breaks a circular three-way tie on point differential", () => {
+    const poolTeams = [
+      { id: "s1", name: "S1", bucket: 1, divisionId: "men", pool: "S", poolRank: null },
+      { id: "s2", name: "S2", bucket: 2, divisionId: "men", pool: "S", poolRank: null },
+      { id: "s3", name: "S3", bucket: 3, divisionId: "men", pool: "S", poolRank: null },
+    ];
+    const final = (id: string, team1Id: string, team2Id: string, s1: number, s2: number) => ({
+      id,
+      stage: "POOL" as const,
+      divisionId: "men",
+      pool: "S",
+      championshipPath: true,
+      team1Id,
+      team2Id,
+      team1Score: s1,
+      team2Score: s2,
+      status: "FINAL" as const,
+    });
+    // Circular: s1 > s2, s2 > s3, s3 > s1. s1 has the best point diff (+10 - 2 = +8).
+    const games = [
+      final("sg1", "s1", "s2", 15, 5),
+      final("sg2", "s2", "s3", 15, 10),
+      final("sg3", "s3", "s1", 15, 13),
+    ];
+
+    const [report] = analyzePools(poolTeams, games);
+    expect(report.winnerTeamId).toBe("s1");
+    expect(report.method).toBe("HEAD_TO_HEAD_POINT_DIFF");
+    const scores = calculateTeamScores(poolTeams, games);
+    expect(scores.find((score) => score.teamId === "s1")!.poolWinner).toBe(true);
+  });
+
+  it("reports an unresolved tie when no tiebreaker separates the teams", () => {
+    const poolTeams = [
+      { id: "t1", name: "T1", bucket: 1, divisionId: "men", pool: "T", poolRank: null },
+      { id: "t2", name: "T2", bucket: 2, divisionId: "men", pool: "T", poolRank: null },
+      { id: "t3", name: "T3", bucket: 3, divisionId: "men", pool: "T", poolRank: null },
+    ];
+    const final = (id: string, team1Id: string, team2Id: string, s1: number, s2: number) => ({
+      id,
+      stage: "POOL" as const,
+      divisionId: "men",
+      pool: "T",
+      championshipPath: true,
+      team1Id,
+      team2Id,
+      team1Score: s1,
+      team2Score: s2,
+      status: "FINAL" as const,
+    });
+    // Perfectly symmetric circle: identical records and point diffs all around.
+    const games = [
+      final("tg1", "t1", "t2", 15, 10),
+      final("tg2", "t2", "t3", 15, 10),
+      final("tg3", "t3", "t1", 15, 10),
+    ];
+
+    const [report] = analyzePools(poolTeams, games);
+    expect(report.winnerTeamId).toBeNull();
+    expect(report.unresolvedTieTeamIds.sort()).toEqual(["t1", "t2", "t3"]);
+    const scores = calculateTeamScores(poolTeams, games);
+    expect(scores.every((score) => !score.poolWinner)).toBe(true);
+  });
+
+  it("reports incomplete pools without awarding a winner", () => {
+    const poolTeams = [
+      { id: "u1", name: "U1", bucket: 1, divisionId: "men", pool: "U", poolRank: null },
+      { id: "u2", name: "U2", bucket: 2, divisionId: "men", pool: "U", poolRank: null },
+      { id: "u3", name: "U3", bucket: 3, divisionId: "men", pool: "U", poolRank: null },
+    ];
+    const [report] = analyzePools(poolTeams, [
+      {
+        id: "ug1",
+        stage: "POOL",
+        divisionId: "men",
+        pool: "U",
+        championshipPath: true,
+        team1Id: "u1",
+        team2Id: "u2",
+        team1Score: 15,
+        team2Score: 7,
+        status: "FINAL",
+      },
+    ]);
+    expect(report.isComplete).toBe(false);
+    expect(report.expectedGameCount).toBe(3);
+    expect(report.completedGameCount).toBe(1);
+    expect(report.winnerTeamId).toBeNull();
+  });
+
+  it("honors an explicit poolRank winner in pool reports", () => {
+    const poolTeams = [
+      { id: "v1", name: "V1", bucket: 1, divisionId: "men", pool: "V", poolRank: 1 },
+      { id: "v2", name: "V2", bucket: 2, divisionId: "men", pool: "V", poolRank: 2 },
+    ];
+    const [report] = analyzePools(poolTeams, []);
+    expect(report.winnerTeamId).toBe("v1");
+    expect(report.method).toBe("EXPLICIT_RANK");
   });
 
   it("applies the bonus multiplier to the designated team's full score", () => {
