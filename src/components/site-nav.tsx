@@ -45,6 +45,7 @@ export async function SiteNav({ eventSlug }: { eventSlug?: string } = {}) {
       <NavLinks
         eventHref={event ? eventHref : null}
         eventName={event?.name ?? null}
+        bingoHref={event?.bingoGame ? `${eventHref}/bingo` : null}
         isAdmin={session?.user?.role === "ADMIN"}
         userEmail={session?.user?.email ?? null}
       />

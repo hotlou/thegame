@@ -43,6 +43,12 @@ enum ResultSource {
   MANUAL
 }
 
+enum BingoClaimStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
 model User {
   id            String    @id @default(cuid())
   name          String?
@@ -53,6 +59,7 @@ model User {
   accounts      Account[]
   sessions      Session[]
   entries       Entry[]
+  bingoCards    BingoCard[]
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 }
@@ -107,6 +114,7 @@ model Event {
   entries         Entry[]
   bonusQuestions  BonusQuestion[]
   teamScores      TeamScore[]
+  bingoGame       BingoGame?
   createdAt       DateTime        @default(now())
   updatedAt       DateTime        @updatedAt
 }
@@ -301,4 +309,74 @@ model EntryScoreSnapshot {
   takenAt     DateTime @default(now())
 
   @@index([eventId])
+}
+
+model BingoGame {
+  id               String      @id @default(cuid())
+  eventId          String      @unique
+  event            Event       @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  targetRarityMin  Int
+  targetRarityMax  Int
+  cardsLockedAt    DateTime?
+  items            BingoItem[]
+  cards            BingoCard[]
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+}
+
+model BingoItem {
+  id          String      @id @default(cuid())
+  gameId      String
+  game        BingoGame   @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  label       String
+  rarity      Int
+  isActive    Boolean     @default(true)
+  occurredAt  DateTime?
+  sortOrder   Int         @default(0)
+  squares     BingoCardSquare[]
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@index([gameId, isActive])
+}
+
+model BingoCard {
+  id              String      @id @default(cuid())
+  gameId          String
+  game            BingoGame   @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  userId          String
+  user            User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  layoutSignature String
+  squares         BingoCardSquare[]
+  claim           BingoClaim?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  @@unique([gameId, userId])
+  @@unique([gameId, layoutSignature])
+  @@index([gameId])
+}
+
+model BingoCardSquare {
+  id        String    @id @default(cuid())
+  cardId    String
+  card      BingoCard @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  itemId    String
+  item      BingoItem @relation(fields: [itemId], references: [id], onDelete: Restrict)
+  position  Int
+
+  @@unique([cardId, position])
+  @@unique([cardId, itemId])
+  @@index([itemId])
+}
+
+model BingoClaim {
+  id          String           @id @default(cuid())
+  cardId      String           @unique
+  card        BingoCard        @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  line        String
+  status      BingoClaimStatus @default(PENDING)
+  claimedAt   DateTime         @default(now())
+  reviewedAt  DateTime?
+  reviewNote  String?
 }

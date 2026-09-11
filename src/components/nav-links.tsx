@@ -7,11 +7,13 @@ import { clsx } from "clsx";
 export function NavLinks({
   eventHref,
   eventName,
+  bingoHref,
   isAdmin,
   userEmail,
 }: {
   eventHref: string | null;
   eventName: string | null;
+  bingoHref: string | null;
   isAdmin: boolean;
   userEmail: string | null;
 }) {
@@ -59,6 +61,11 @@ export function NavLinks({
             <Link href={`${eventHref}/entry`} className={linkClass(`${eventHref}/entry`)}>
               My Entry
             </Link>
+            {bingoHref && (
+              <Link href={bingoHref} className={linkClass(bingoHref)}>
+                Bingo
+              </Link>
+            )}
           </div>
         </div>
       )}

@@ -67,6 +67,7 @@ export default async function EventPage({
         orderBy: [{ division: { sortOrder: "asc" } }, { sortOrder: "asc" }, { startsAt: "asc" }],
       },
       bonusQuestions: { where: { isActive: true }, include: { options: true }, orderBy: { sortOrder: "asc" } },
+      bingoGame: { select: { id: true, cardsLockedAt: true } },
     },
   });
   if (!event) notFound();
@@ -142,6 +143,11 @@ export default async function EventPage({
             <ButtonLink href={`/events/${event.slug}/leaderboard`} variant="alt">
               Leaderboard
             </ButtonLink>
+            {event.bingoGame && (
+              <ButtonLink href={`/events/${event.slug}/bingo`} variant="alt">
+                {event.bingoGame.cardsLockedAt ? "Stream bingo" : "Get a bingo card"}
+              </ButtonLink>
+            )}
             <LiveStatus lastImportedAt={latestImport._max.lastImportedAt} />
           </div>
         </section>

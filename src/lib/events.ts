@@ -4,6 +4,7 @@ export async function getCurrentEvent() {
   const prisma = getPrisma();
   try {
     const event = await prisma.event.findFirst({
+      include: { bingoGame: { select: { id: true } } },
       orderBy: [{ startsAt: "desc" }, { createdAt: "desc" }],
     });
     return event;
@@ -43,6 +44,7 @@ function isMissingEventTableError(error: unknown) {
 export async function getEventBySlug(slug: string) {
   return getPrisma().event.findUnique({
     where: { slug },
+    include: { bingoGame: { select: { id: true } } },
   });
 }
 
